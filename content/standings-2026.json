@@ -9,17 +9,17 @@
     "StandingsTable": {
       "season": "2026",
       "driverId": "max_verstappen",
-      "round": "20",
+      "round": "21",
       "StandingsLists": [
         {
           "season": "2026",
-          "round": "20",
+          "round": "21",
           "DriverStandings": [
             {
               "position": "2",
               "positionText": "2",
-              "points": "279",
-              "wins": "3",
+              "points": "304",
+              "wins": "4",
               "Driver": {
                 "driverId": "max_verstappen",
                 "permanentNumber": "3",

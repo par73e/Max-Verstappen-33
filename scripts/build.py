@@ -65,6 +65,7 @@ for node in list(soup.find_all(string=True)):
     if text != str(node): node.replace_with(NavigableString(text))
 
 soup.html['lang'] = 'zh-CN'
+soup.html['data-wf-domain'] = 'mv33.par73e.cn'
 soup.title.string = 'MV33 — Max Verstappen · 维斯塔潘'
 for meta in soup.select('meta[property],meta[name]'):
     if meta.get('property','').startswith(('og:', 'twitter:')) or meta.get('name') in ['description','twitter:title','twitter:description','twitter:image']:
@@ -76,7 +77,7 @@ for meta in soup.select('meta[property],meta[name]'):
 
 brand = soup.select_one('.nav-brand')
 brand.clear()
-brand.append(BeautifulSoup('''<svg viewBox="0 0 138 63" width="138" height="63" role="img" aria-label="Max Verstappen"><text nav-brand-path="1" x="0" y="31" font-family="Brier" font-size="42" font-weight="700" fill="currentColor">MAX</text><text nav-brand-path="2" x="0" y="60" textLength="137" lengthAdjust="spacingAndGlyphs" font-family="Mona Sans Variable" font-weight="900" font-size="23" fill="currentColor">VERSTAPPEN</text></svg>''', 'html.parser'))
+brand.append(BeautifulSoup('''<svg viewBox="0 0 138 63" width="138" height="63" role="img" aria-label="Max Verstappen"><text nav-brand-path="1" x="69" y="32" text-anchor="middle" font-family="Brier" font-size="44" font-weight="700" letter-spacing="5" fill="currentColor">MAX</text><text nav-brand-path="2" x="69" y="59" text-anchor="middle" textLength="136" lengthAdjust="spacingAndGlyphs" font-family="Mona Sans Variable" font-weight="900" font-size="21.5" fill="currentColor">VERSTAPPEN</text></svg>''', 'html.parser'))
 
 for canvas in soup.select('[data-rive-ln4]'):
     canvas['class'] = ['mv-original-logo']
@@ -105,20 +106,32 @@ for i, image in enumerate(soup.select('.is-horizontal-scroll')):
     tile=image.find_parent(class_='horizontal-item') or image.parent.parent
     for caption in tile.find_all(string=re.compile(r', 20\d\d$')):
         source_url=next((r['url'] for r in json.loads((ROOT/'assets-manifest.json').read_text()) if r.get('path')=='public'+p['path']), '')
-        place='Mexico City' if 'GP_Mexico' in source_url else 'São Paulo' if 'GP_Sao_Paulo' in source_url else 'Race archive'
+        place='Mexico City' if 'GP_Mexico' in source_url else 'São Paulo' if ('GP_Sao_Paulo' in source_url or 'brazilhelmet' in source_url) else 'Race archive'
         year=re.search(r'/img/(20\d{2})/',source_url)
         caption.replace_with(place+(', '+year.group(1) if year else ''))
+menu_photos = [
+    '/max/max-rb20-launch-3840.webp',
+    '/max/curated/exe-0-portrait.jpg',
+    '/max/curated/off-kart-00.jpg',
+    '/max/curated/celebration-lv-01.jpg',
+    '/max/curated/gt3-00.jpg',
+]
 for i, image in enumerate(soup.select('.menu-img-top,.menu-img-no-blend')):
-    p = photos[[2, 4, 12, 1, 10][(i//2)%5] % len(photos)]
-    image['src'] = p['path'];image['alt']='Max Verstappen'
-    image.attrs.pop('srcset', None)
+    image['src'] = menu_photos[(i // 2) % len(menu_photos)]
+    image['alt'] = 'Max Verstappen'
+    image.attrs.pop('srcset', None); image.attrs.pop('sizes', None)
 for i, image in enumerate(soup.select('.is-social-card')):
     p = photos[[4, 5, 8, 15, 21, 27, 28][i % 7] % len(photos)]
     image['src']=p['path'];image['alt']='Max Verstappen · 赛事影像'
     image.attrs.pop('srcset',None)
-for i, image in enumerate(soup.select('.otot-home-img')):
-    image['src']=photos[[7,24][i%2]]['path'];image['alt']='Max Verstappen'
-    image.attrs.pop('srcset',None)
+for image in soup.select('.otot-home-img'):
+    if 'is-helmet' in (image.get('class') or []):
+        image['src']='/max/otot-helmet-cutout.webp'
+        image['alt']='Max Verstappen wearing his Red Bull helmet, side profile'
+    else:
+        image['src']='/max/otot-head-cutout.webp'
+        image['alt']='Max Verstappen portrait, side profile'
+    image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
 for image in soup.select('.is-otot-home-end'):
     image['src']='/max/max-rb20-seated-3840.webp';image['alt']='Max Verstappen seated beside the RB20 · Will Cornelius / Red Bull Content Pool, 2024';image.attrs.pop('srcset',None)
 
@@ -157,46 +170,62 @@ for i,item in enumerate(items):
     item['data-max-helmet']=str(card['assetIndex'])
     item.name='a';item['href']='/helmets/'+card['id']+'/';item['role']='link';item['tabindex']='0'
 
+# Replace Lando's lime/grey hover gradient extenders and organic footer blobs with MV33 assets.
+for image in soup.select('.helmet-grid-extender-img'):
+    if 'is-overlay' in (image.get('class') or []):
+        image['src']='/max/helm-mask-extender-orange-fade.png'
+    else:
+        image['src']='/max/helm-mask-extender-grey-fade.png'
+    image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
+for image in soup.select('img[src*="blobs_footer_1"]'):
+    image['src']='/max/footer-pattern.svg'
+    image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
+
 # Use the real MV emblem in signature/image positions, preserving their boxes.
 for image in soup.find_all('img'):
     src=image.get('src','')
-    if 'signature' in src.lower():
-        image['src']='/max/signature-orange.svg';image['alt']='Max Verstappen signature';image['class']=image.get('class',[])+['mv-signature-image'];image.attrs.pop('srcset',None)
+    classes=image.get('class') or []
+    if 'is-exe-sticker' in classes:
+        image['src']='/max/mv-champion-badge.svg';image['alt']='MV33 4x World Champion';image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
+    elif 'signature' in src.lower():
+        image['src']='/max/signature-orange.svg';image['alt']='Max Verstappen signature';image['class']=classes+['mv-signature-image'];image.attrs.pop('srcset',None)
     elif any(t in src.lower() for t in ['ln-logo','ln4-logo','norris-text','ln1.webp']):
         image['src']='/max/mv-orange.svg';image['alt']='MV';image.attrs.pop('srcset',None)
 
+exe_photos=['/max/curated/celebration-lv-02.jpg','/max/curated/exe-0-portrait.jpg','/max/curated/exe-2-landscape.jpg','/max/curated/exe-3-portrait.jpg']
 for i,image in enumerate(soup.select('.is-exe-scroll')):
-    image['src']=photos[[2,6,19,26][i%4]]['path'];image['alt']='Max Verstappen · Racing moments';image.attrs.pop('srcset',None)
+    image['src']=exe_photos[i%len(exe_photos)];image['alt']='Max Verstappen · Four-Time World Champion';image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
 for image in soup.select('.footer-bg-img'):
     image['src']='/max/footer-max-worn-2024.png';image['alt']='Max Verstappen wearing his 2024 helmet and Red Bull race suit';image.attrs.pop('srcset',None)
 
-# Avoid showing another driver's partner marks as Max endorsements.
-worlds=['RED BULL RACING','VERSTAPPEN RACING','VERSTAPPEN SIM RACING','VERSTAPPEN.COM']
-for i,image in enumerate(soup.select('.home-collab-marquee-svg,.footer-marquee-svg')):
-    name=f'world-{i%4}.svg'
-    image['src']='/max/'+name;image['alt']=worlds[i%4];image.attrs.pop('srcset',None)
-    markup=f'<svg xmlns="http://www.w3.org/2000/svg" width="500" height="100" viewBox="0 0 500 100"><text x="250" y="65" fill="#dde1d2" font-family="sans-serif" font-weight="900" text-anchor="middle" font-size="32"'+(' textLength="460" lengthAdjust="spacingAndGlyphs"' if i%4==2 else '')+f'>{worlds[i%4]}</text></svg>'
-    (PUBLIC/'max'/name).write_text(theme_colors(markup))
-    if image.name!='img':
-        image.clear();image.append(BeautifulSoup(markup,'html.parser'))
-
-# Keep the reference logo-strip scale instead of tiny uniform body labels.
-for i,mark in enumerate(soup.select('.footer-marquee-svg')):
-    if i%4==3:
-        # Standalone SVG is XML: retain viewBox/clipPath case from the original.
-        artwork=re.sub(r'fill="#[0-9a-fA-F]+"','fill="#d8e1ed"',(PUBLIC/'max/mv.svg').read_text())
-        if mark.name=='img':
-            (PUBLIC/'max/footer-mv.svg').write_text(artwork);mark['src']='/max/footer-mv.svg';mark['alt']='Max Verstappen'
-        else:
-            mark.clear();mark.append(BeautifulSoup(artwork,'html.parser').svg)
+# Authentic motorsport & Verstappen partner marks: dark navy on paper, off-white on dark footer.
+brand_marks=[
+    ('oracle-redbull','Oracle Red Bull Racing'),
+    ('verstappen-racing','Verstappen.com Racing'),
+    ('verstappen-sim','Verstappen Sim Racing'),
+    ('team-redline','Team Redline'),
+    ('tag-heuer','TAG Heuer'),
+    ('mobil-1','Mobil 1'),
+    ('heineken-00','Heineken 0.0'),
+    ('ea-sports','EA Sports'),
+    ('ford-racing','Ford Racing · Red Bull Powertrains'),
+    ('mv-emblem','MV33'),
+]
+for i,image in enumerate(soup.select('.home-collab-marquee-svg')):
+    slug,label=brand_marks[i%len(brand_marks)]
+    src=f'/max/brands/{slug}-dark.svg'
+    if image.name=='img':
+        image['src']=src;image['alt']=label;image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
     else:
-        label=worlds[i%4]
-        lines=['RED BULL','RACING'] if i%4==0 else ['VERSTAPPEN','RACING' if i%4==1 else 'SIM RACING']
-        width=300 if i%4==0 else 430
-        artwork=f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="140" viewBox="0 0 {width} 140"><g fill="#d8e1ed" text-anchor="middle" font-family="Mona Sans Variable,Arial,sans-serif" font-weight="850" font-size="62" letter-spacing="-2"><text x="{width/2}" y="60">{lines[0]}</text><text x="{width/2}" y="125">{lines[1]}</text></g></svg>'
-        if mark.name=='img':
-            file=f'footer-world-{i%4}.svg';(PUBLIC/'max'/file).write_text(artwork);mark['src']='/max/'+file;mark['alt']=label
-        else:mark.clear();mark.append(BeautifulSoup(artwork,'html.parser'))
+        image.clear();image.append(BeautifulSoup(f'<img src="{src}" alt="{label}" style="height:100%;width:auto;object-fit:contain">', 'html.parser'))
+
+for i,mark in enumerate(soup.select('.footer-marquee-svg')):
+    slug,label=brand_marks[i%len(brand_marks)]
+    src=f'/max/brands/{slug}-light.svg'
+    if mark.name=='img':
+        mark['src']=src;mark['alt']=label;mark.attrs.pop('srcset',None);mark.attrs.pop('sizes',None)
+    else:
+        mark.clear();mark.append(BeautifulSoup(f'<img src="{src}" alt="{label}">', 'html.parser'))
 
 for anchor in soup.select('a[href]'):
     href=anchor['href']
@@ -211,17 +240,18 @@ for anchor in soup.select('a[href]'):
         anchor['href']='https://twitter.com/Max33Verstappen'
         for node in anchor.find_all(string=re.compile('twitch',re.I)):node.replace_with('X / Twitter')
     elif href.startswith('mailto:'):
-        anchor['href']='#about';anchor['data-mv-panel']='about'
+        anchor['href']='/legal/terms-conditions/';anchor.attrs.pop('data-mv-panel',None)
     elif href.startswith('/legal/'):
         pass
     if anchor.has_attr('title'): anchor['title']=anchor['title'].replace('Lando','Max')
     if anchor.has_attr('data-signup-trigger'):
-        anchor['href']='#about';anchor['data-mv-panel']='about'
+        anchor['href']='/legal/terms-conditions/';anchor.attrs.pop('data-mv-panel',None);anchor.attrs.pop('data-signup-trigger',None)
 
 for text in list(soup.find_all(string=True)):
     if isinstance(text, Comment): continue
     if text.parent.name in ['script','style']:continue
     replacements={"World Drivers' Champion":"The Verstappen Collection",
+                  'Load Verstappen':'Max Verstappen',
                   '© 2026 Max Verstappen.':'MV33 — Fan-made study.',
                   'business enquiries':'About this site','Sign\u00a0Up':'About','Sign Up':'About',
                   'Message from max':'Discover Max',
@@ -240,7 +270,7 @@ for quote in soup.select('.horizontal-item-text'):
         quote.append(BeautifulSoup('A life shaped by <span class="span-green-off-white-1">racing</span>, on the track and <span class="span-green-off-white-1">beyond</span> every finish line.', 'html.parser'))
 for heading in soup.select('h2'):
     if 'World Drivers' in heading.get_text():
-        heading.clear();heading.append(BeautifulSoup('THE VERSTAPPEN<br/>COLLECTION', 'html.parser'))
+        heading.clear();heading.append(BeautifulSoup('Four-Time World <span class="span-font-brier otot">Champion</span>', 'html.parser'))
 
 # Preserve English line geometry; translations sit in existing paragraph flow.
 translations={
@@ -248,7 +278,7 @@ translations={
     'Campaigns, shoots and other such promotional materials for fans':'赛道之外：生活、活动与赛车热爱。',
     'From his iconic blobs to innovative one-off designs, Max has always been passionate about designing innovative and memorable helmets.':'头盔收藏：不同赛季的设计与细节。',
     'Lando is proud to collaborate with a range of partners, who share his passion for performance across a range of industries.':'从 F1 到模拟赛车，探索维斯塔潘的竞速世界。',
-    'Explore the world of Max Verstappen. Racing, helmets and collectibles, brought together for the fans.':'探索维斯塔潘的赛车、头盔与收藏世界。',
+    'Explore the world of Max Verstappen. Racing, helmets and collectibles, brought together for the fans.':'2021–2024 四连冠。从围场到领奖台，记录维斯塔潘对极限的不懈追逐。',
     'Explore the details of Max’s helmets, from season designs to special editions and memorable race weekends.':'从赛季设计到特别涂装，近看维斯塔潘的头盔收藏。',
     'From Formula 1 to GT racing and the virtual circuit. Explore the worlds of Max Verstappen.':'从 F1、GT 赛车到虚拟赛道，探索维斯塔潘的竞速世界。',
 }
@@ -256,10 +286,17 @@ for p in list(soup.select('p')):
     txt=p.get_text(' ',strip=True)
     if txt in translations:
         span=soup.new_tag('span');span['class']=['mv-zh'];span.string=translations[txt];p.append(span)
-for h in list(soup.select('h2')):
-    txt=h.get_text(' ',strip=True).lower()
-    if txt in ['helmets','partners','what’s up on socials']:
-        h['data-zh']={'helmets':'头盔收藏','partners':'竞速世界','what’s up on socials':'社交动态'}[txt]
+
+# Convert the showcase section's primary CTA to a non-commerce On Track link
+# before stripping all shopping/store links site-wide.
+exe_section=soup.select_one('.is-lando-exe')
+if exe_section:
+    exe_btn=exe_section.select_one('a.btn-w')
+    if exe_btn:
+        exe_btn['href']='/on-track/'
+        exe_btn.attrs.pop('target',None);exe_btn.attrs.pop('rel',None)
+        btn_txt=exe_btn.select_one('.btn-text')
+        if btn_txt:btn_txt.string='Explore On Track'
 
 # This is a driver showcase: remove purchase links instead of redirecting to a shop.
 for anchor in list(soup.select('a[href]')):
@@ -268,16 +305,15 @@ for anchor in list(soup.select('a[href]')):
 for node in list(soup.find_all(string=True)):
     if node.parent.name in ['script', 'style'] or isinstance(node, Comment): continue
     text = str(node)
-    for old, new in [('LANDO STORE', 'RACING MOMENTS'), ('THE VERSTAPPEN', 'A LIFE IN'),
-                     ('COLLECTION', 'RACING'), ('The Verstappen Collection', 'A Life in Racing'),
+    for old, new in [('LANDO STORE', 'RACING LEGACY'), ('THE VERSTAPPEN', 'A LIFE IN'),
+                     ('COLLECTION', 'RACING'), ('The Verstappen Collection', 'Four-Time World Champion'),
                      ('Explore the world of Max Verstappen. Racing, helmets and collectibles, brought together for the fans.',
-                      'From the paddock to the podium. Moments from a life in racing.'),
-                     ('探索维斯塔潘的赛车、头盔与收藏世界。', '从围场到领奖台，记录维斯塔潘的竞速时刻。')]:
+                      '2021 — 2024. Four consecutive Formula 1 World Championships with Oracle Red Bull Racing. From the paddock to the podium, a relentless pursuit of perfection.')]:
         text = text.replace(old, new)
     if text != str(node): node.replace_with(text)
 # Shopping-bag ornament belonged to the old promotion.
 for label in soup.select('.text-eyebrow'):
-    if label.get_text(strip=True) == 'RACING MOMENTS':
+    if label.get_text(strip=True) in ('RACING MOMENTS', 'RACING LEGACY'):
         icon = label.parent.select_one('.eyebrow-icon-w')
         if icon: icon.decompose()
 # LN artwork is embedded in the transition and landscape-warning Rive files.
@@ -288,10 +324,6 @@ for canvas in soup.select('[data-rive-mob-landscape]'):
     image['class'] = ['mv-transition-logo']
     canvas.parent.append(image)
 
-# Two real edition routes, accessible from the archive and the main menu.
-edition_links='<div class="mv-editions"><a href="/helmets/">HELMET ARCHIVE / 头盔档案 ↗</a><a href="/helmets/zandvoort-2024/">ORANGE TRIBUTE / 橙色致敬 ↗</a></div>'
-archive=soup.select_one('.helmet-grid')
-if archive: archive.insert_before(BeautifulSoup(edition_links,'html.parser'))
 # Restore the reference's primary header control as a local archive action.
 reference_dom=BeautifulSoup((ROOT/'reference/lando-home.html').read_text(),'html.parser')
 archive_button=copy.deepcopy(reference_dom.select_one('.btn-layout.is-nav a'))
@@ -326,21 +358,26 @@ transition=soup.select_one('.transition-w')
 poster=soup.new_tag('div',attrs={'class':'mv-intro-poster','aria-label':'MV'})
 breath=soup.new_tag('div',attrs={'class':'mv-loader-breath','aria-hidden':'true'})
 for i,path in enumerate(BeautifulSoup((PUBLIC/'max/mv-orange.svg').read_text(),'html.parser').find_all('path')[:3]):
+    path['fill']='#101b30'
     piece=soup.new_tag('span',attrs={'class':['mv-loader-piece',['mv-loader-right','mv-loader-left','mv-loader-core'][i]]})
     mark=soup.new_tag('svg',attrs={'viewBox':'0 0 674 336','aria-hidden':'true'})
     mark.append(path);piece.append(mark);breath.append(piece)
 poster.append(breath)
+loader_label=soup.new_tag('span',attrs={'class':'mv-loader-label','aria-hidden':'true'})
+loader_label.string='MAX VERSTAPPEN'
+poster.append(loader_label)
 transition.append(poster)
 critical=soup.new_tag('style',id='mv-first-paint')
 # Keep the root background transparent: the reference WebGL wrapper uses z-index
 # -1 and otherwise gets painted underneath the opaque body background.
-critical.string='''.transition-w:not([data-phase]){display:block!important;position:fixed;inset:0;width:100%;height:100%;z-index:9999;background:#101823!important}
-.transition-w:not([data-phase])>:not(.mv-intro-poster),.transition-w[data-phase]>:not(.mv-intro):not(.mv-intro-poster):not(.mv-cover){visibility:hidden}
+critical.string='''.transition-w:not([data-phase]){display:block!important;position:fixed;inset:0;width:100%;height:100%;z-index:9999;background:#ef6b19!important}
+.transition-w:not([data-phase])>:not(.mv-intro-poster),.transition-w[data-phase]>:not(.mv-intro):not(.mv-intro-poster):not(.mv-cover):not(.mv-route-stage){visibility:hidden}
 .mv-intro-poster{position:absolute;inset:0;display:grid;place-items:center}
 .mv-intro-poster svg{display:block;width:min(30vw,210px);height:auto}'''+(PUBLIC/'loader.css').read_text()
 
 head_style=soup.new_tag('link',rel='stylesheet',href='/mv33.css');soup.head.append(head_style)
 soup.head.append(soup.new_tag('link',rel='stylesheet',href='/theme.css'))
+soup.head.append(soup.new_tag('link',rel='stylesheet',href='/pages.css'))
 bridge=soup.new_tag('script',src='/texture-bridge.js');
 soup.head.insert(0,bridge)
 soup.head.insert(0,critical)
@@ -370,8 +407,16 @@ for p in soup.select('p'):
 for node in list(soup.find_all(string=True)):
     if isinstance(node,Comment) or node.parent.name in ['script','style']:continue
     value=str(node)
-    for old,new in [('Next Race','Race Archive'),('Calendar','Calendar'),('Sāo Paulo','São Paulo'),('Hall of Fame','Design Archive'),('view partnerships','Explore racing'),('Partnerships','Racing Worlds'),('partners','RACING'),('&campaigns','BEYOND F1'),('All rights reserved','Unofficial fan site')]:value=value.replace(old,new)
+    for old,new in [('Calendar','Calendar'),('Sāo Paulo','São Paulo'),('Hall of Fame','Design Archive'),('view partnerships','Explore racing'),('Partnerships','Racing Worlds'),('partners','COLLABS'),('&campaigns','& RACING WORLDS'),('All rights reserved','Unofficial fan site')]:value=value.replace(old,new)
     if value!=str(node):node.replace_with(value)
+# Sync Homepage Hero Next Race card to Round 22 Qatar GP (Lusail, 27-29 Nov 2026).
+next_race_box=soup.select_one('.home-hero-next-race-w')
+if next_race_box:
+    for c in next_race_box.select('canvas[data-rive-input-track]'):
+        c['data-rive-input-track']='lusail'
+    for node in list(next_race_box.find_all(string=True)):
+        if 'São Paulo' in str(node) or 'Brazil' in str(node):
+            node.replace_with('Qatar')
 for badge in soup.select('.horizontal-pill-text'):badge.string='MV'
 footer_title=soup.select_one('h2.footer')
 if footer_title:
@@ -385,10 +430,21 @@ for meta in soup.select('meta[property],meta[name]'):
     elif key in ['description','og:description','twitter:description']:meta['content']='Max Verstappen · Oracle Red Bull Racing · Four-time F1 world champion, 2021–2024. 维斯塔潘主题非官方车迷网站。'
 for title in soup.select('h2.screen-reader'):title.string='Four-time Formula 1 World Champion · 2021–2024'
 
+# Normalize internal SPA route trailing slashes, unhide Racing Worlds in footer, and mark standalone 3D viewer links for handoff.
+SPA_ROUTES={'/on-track':'/on-track/','/off-track':'/off-track/','/calendar':'/calendar/','/partnerships':'/partnerships/','/helmets':'/helmets/','/legal/privacy-policy':'/legal/privacy-policy/','/legal/terms-conditions':'/legal/terms-conditions/'}
+for a in soup.select('a[href]'):
+    h=a.get('href','')
+    if h in SPA_ROUTES:a['href']=SPA_ROUTES[h]
+    a.attrs.pop('data-mv-panel',None)
+    if a.get('href')=='/partnerships/' and 'display-none' in (a.get('class') or []):
+        a['class']=[c for c in a['class'] if c!='display-none']
+    if any(ed in a.get('href','') for ed in ('/helmets/season-2023','/helmets/zandvoort-2024','/assets.html')):
+        a['data-taxi-ignore']=''
+
 # Content-address adapters so an existing preview cannot reuse yesterday's scripts.
 for tag, attr in [(t, 'src') for t in soup.select('script[src]')] + [(t, 'href') for t in soup.select('link[href]')]:
     url = tag[attr]
-    if url in ['/texture-bridge.js', '/mv33.js', '/mv33.css', '/intro.js', '/helmet-materials.js', '/render-budget.js', '/page-transition.js', '/theme.css']:
+    if url in ['/texture-bridge.js', '/mv33.js', '/mv33.css', '/intro.js', '/helmet-materials.js', '/render-budget.js', '/page-transition.js', '/theme.css', '/pages.css']:
         tag[attr] = url + '?v=' + hashlib.sha256((PUBLIC/url.lstrip('/')).read_bytes()).hexdigest()[:12]
 for path in (PUBLIC/'reference').glob('*.css'):
     css=path.read_text()
@@ -428,9 +484,15 @@ engine=engine.replace('this.width>768?Math.min(window.devicePixelRatio,1.25):Mat
 # and never submit WebGL work for a hidden document. Use the actual frame delta.
 engine=engine.replace('update(){if(this.isLoaded){if(this.renderer.update()',
     'update(){if(document.hidden)return;if(window.mv33RenderBudget){if(!window.mv33RenderBudget.beginFrame())return;this.time.delta=Math.min(window.mv33RenderBudget.deltaMs,33.3333333333)/10;}if(this.isLoaded){if(this.renderer.update()')
-# Retain the source boot sequencing, replace its LN-specific Rive transition art.
+# Retain the source boot sequencing, wiring cold-boot mount + orange "33" SPA route transition.
 start=engine.index('async function BL(){');end=engine.index('var xU,mj=',start)
-engine=engine[:start]+"async function BL(){window.mv33Transition.mount();xJ={initialInput:{value:true},transitionInInput:{value:false},transitionOutInput:{value:false}};return xJ;}function EL(){window.mv33Transition.cover();}function H$(){window.mv33Transition.reveal();}"+engine[end:]
+engine=engine[:start]+"async function BL(){window.mv33Transition.mount();xJ={initialInput:{value:true},transitionInInput:{value:false},transitionOutInput:{value:false}};return xJ;}function EL(){window.mv33Transition.routeCover();}function H$(){window.mv33Transition.reveal();}"+engine[end:]
+# Fix strict-mode undeclared identifier in Calendar enter handler b$(), add Calendar leave cleanup, and normalize trailing slashes in ID().
+engine=engine.replace('j$(debug=!1)','j$(!1)')
+engine=engine.replace('case oB.NOT_FOUND:dL();break;',
+                      'case oB.CALENDAR:TA.getAll().forEach(K=>{if(K.trigger?.matches?.(\'[data-cal-item],[data-gl="tracks"],[data-stat-list],[data-countdown-wrap]\'))K.kill()});break;case oB.NOT_FOUND:dL();break;')
+engine=engine.replace('if(B.getAttribute("href")===A)B.classList.add("w--current")',
+                      'if((B.getAttribute("href")||"").replace(/\\/+$/,"")===(A||"").replace(/\\/+$/,"")&&(B.getAttribute("href")||"").startsWith("/"))B.classList.add("w--current")')
 # Use reference proportions by default; keep the Maubian model as a comparison.
 source_model='/models/source-fit-season-2023.glb?v='+hashlib.sha256((PUBLIC/'gl/models/source-fit-season-2023.glb').read_bytes()).hexdigest()[:12]
 artist_name='season-2023-clean.glb'
@@ -439,7 +501,7 @@ engine=engine.replace('vQ+"/models/helmet-21.glb"','(new URLSearchParams(locatio
 engine=engine.replace('this.helmet=new F9({scene:this.defaultScene,camera:this.camera}),document.addEventListener', 'this.helmet=new F9({scene:this.defaultScene,camera:this.camera}),window.mv33HeadScene=this,document.addEventListener')
 start=engine.index('class F9{');end=engine.index('var a5=',start)
 engine=engine[:start]+(ROOT/'scripts/helmet-scene.js').read_text()+engine[end:]
-# Later scroll scenes use the same authored material maps rather than Norris art.
+# Later scroll scenes (On Track y9 and 404 x9) use Max's authored PBR helmet & visor materials.
 for variant in ['Lime','Dark','Grid','Disco','Google']:
     engine=engine.replace('this.gl.assets.textures.helmet.diffuse'+variant,
                           'this.gl.assets.models.helmet.scene.getObjectByName("helmet").material.map')
@@ -447,6 +509,20 @@ engine=engine.replace('normalMap:this.gl.assets.textures.helmet.normal,metalness
                       'map:this.gl.assets.models.helmet.scene.getObjectByName("helmet").material.map,metalness:0.35,roughness:0.3,envMap:this.gl.assets.hdri.light,envMapIntensity:1')
 engine=engine.replace('map:this.gl.assets.textures.glass.base,roughnessMap:this.gl.assets.textures.glass.roughness,normalMap:this.gl.assets.textures.glass.normal,metalnessMap:this.gl.assets.textures.helmet.metallic,',
                       'map:this.gl.assets.models.helmet.scene.getObjectByName("glass").material.map,metalness:0.75,roughness:0.16,')
+engine=engine.replace('if(Q.name=="plastic")Q.renderOrder=1,Q.material=this.plasticMaterial})',
+                      'if(Q.name=="plastic")Q.renderOrder=1,Q.material=this.plasticMaterial}),window.mv33ApplySceneHelmet?.(this)')
+engine=engine.replace('this.helmetMaterial.envMapIntensity=1.5',
+                      'this.helmetMaterial.envMapIntensity=0.9')
+engine=engine.replace('m.to(this.helmetMaterial,{envMapIntensity:1.5,duration:2})',
+                      'm.to(this.helmetMaterial,{envMapIntensity:0.9,duration:2})')
+# Remap 3D track matcap (Calendar) from neon lime to MV33 orange/midnight navy.
+engine=engine.replace('vQ+"/textures/tracks/lando__matcap-02.webp"',
+                      '"/max/materials/mv-track-matcap.webp"')
+# Remap 404 scene giant "4" meshes from Lando lime (0xd2ff00) to MV33 orange (0xef6b19).
+engine=engine.replace('color:13827840','color:15690521')
+# Disable Lando's "disco" keyboard Easter egg (disco-02.glb).
+engine=engine.replace('this.startListening()}startListening(){document.addEventListener("keypress",this.handleKeyPress)}',
+                      'this.stopListening()}startListening(){}')
 engine=theme_engine(engine)
 (PUBLIC/'engine.js').write_text(engine)
 soup.select_one('script[src^="/engine.js"]')['src'] = '/engine.js?v=' + hashlib.sha256(engine.encode()).hexdigest()[:12]

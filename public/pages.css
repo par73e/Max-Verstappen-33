@@ -1,5 +1,7 @@
 /* Page geometry and scroll timelines remain owned by the retained reference CSS. */
-body[data-mv-subpage] .off-t-hero-img{background-image:url('/max/portrait-serious-2k.png');background-size:cover;background-position:center}
+body[data-mv-subpage="off-track"] .off-t-hero-img{background-image:url('/max/curated/off-kart-00.jpg');background-size:cover;background-position:center 35%}
+body[data-mv-subpage="partnerships"] .off-t-hero-img{background-image:url('/max/curated/gt3-00.jpg');background-size:cover;background-position:center}
+body[data-mv-subpage] .off-t-hero-img{background-size:cover;background-position:center}
 body[data-mv-subpage] .horizontal-item-text{overflow-wrap:normal}
 body[data-mv-subpage] .mv-logo-overlay{pointer-events:none}
 body[data-mv-subpage] .legal-rich-text{max-width:64rem;margin:0 auto;padding:10rem 0 6rem;font-size:1.25rem;line-height:1.6}
@@ -13,9 +15,6 @@ body[data-mv-subpage] .mv-page-note{font-size:.875rem;line-height:1.5;color:var(
 body[data-mv-subpage] :focus-visible{outline:2px solid #ef6b19;outline-offset:5px}
 @media(max-width:767px){body[data-mv-subpage] .legal-rich-text{padding:8rem 0 3rem;font-size:1rem}.mv-archive-page>section:first-child{padding-top:8rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* The hamburger Rive inks are dark; a paper backplate preserves the source's
-   light control in dark scenes after transferring the Rive palette. */
-.nav[data-nav-theme="light"] .nav-ham{background:#f4f6fa;border-radius:.54rem}
 body[data-mv-subpage="off-track"] .on-t-hero-stats-para-w .c-green-off-white-2{color:#5c718e}
 body[data-mv-subpage="off-track"] .off-t-horiz-title-w .text-eyebrow{color:#344865}
 .mv-photo-edition>section:first-child{padding:9rem 0 3rem;background:#f4f6fa;color:#101b30}
@@ -26,8 +25,18 @@ body[data-mv-subpage="off-track"] .off-t-horiz-title-w .text-eyebrow{color:#3448
 .mv-edition-photos figure{margin:0}.mv-edition-photos img{width:100%;height:32rem;object-fit:contain;mix-blend-mode:multiply}
 .mv-edition-page .edition-hero{padding-top:5rem}.mv-edition-page .edition-title .eyebrow{display:none}
 @media(max-width:767px){.mv-edition-photos{grid-template-columns:1fr;padding:2rem 5vw}.mv-edition-photos img{height:24rem}.mv-edition-cover{width:100%;height:52vh}.mv-photo-edition>section:first-child{padding-top:8rem}}
-body[data-mv-subpage="partnerships"] .off-t-hero-title-w h1{font-size:13.3vw;white-space:nowrap}
+body[data-mv-subpage="partnerships"] .off-t-hero-title-w h1{font-size:clamp(3.2rem,10.2vw,11.5rem);white-space:nowrap;line-height:.95}
 body[data-mv-subpage="partnerships"] .off-t-hero-title-w h1 span{font-size:inherit;margin-right:.08em}
+@media(max-width:767px){body[data-mv-subpage="partnerships"] .off-t-hero-title-w h1{font-size:clamp(2.4rem,10.5vw,4.5rem);white-space:normal}}
 
 .mv-archive-page>section:first-child .mv-archive-return{margin-bottom:2rem;color:#f4f6fa;min-height:44px}
 .mv-archive-page>section:first-child h1{margin:0}
+.mv-404-home{margin-top:1.5rem;color:#f4f6fa;font-size:.9rem;letter-spacing:.08em;text-decoration:none;position:relative;z-index:30;pointer-events:auto}
+.mv-404-home:hover{background:#ef6b19;border-color:#ef6b19;color:#101b30}
+body[data-mv-subpage="404"] .utility__text--w{z-index:25;pointer-events:none}
+body[data-mv-subpage="404"] .utility__nav--w,body[data-mv-subpage="404"] .nav{z-index:35}
+.f1-highlight-trophy-w .is-trophy{filter:brightness(0) saturate(100%) invert(53%) sepia(79%) saturate(2258%) hue-rotate(355deg) brightness(96%) contrast(94%)}
+/* /on-track/ Podiums: 3-digit "112" overlaps white "podiums" on right; style PODIUMS in MV33 Orange above it for clear hierarchy. */
+.on-t-podium-text-layout .text-on-t-stat-label-gigantic{position:relative;z-index:1;letter-spacing:-.04em}
+.on-t-podium-text-col{z-index:3}
+.on-t-podium-text-col .text-on-t-large-number.is-podium{color:#ef6b19!important;text-shadow:0 8px 32px rgba(8,14,25,.62)}

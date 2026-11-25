@@ -1,7 +1,11 @@
-/* Each piece is a composited HTML layer; the SVG inside is static. */
-.mv-loader-breath{position:relative;width:min(30vw,210px);aspect-ratio:674/336;transform-origin:center;will-change:transform;animation:mv-loader-cycle 1.5s cubic-bezier(.55,0,.45,1) 2 forwards}
-.mv-loader-breath .mv-loader-piece{display:block;position:absolute;inset:0;will-change:transform;animation-duration:1.5s;animation-timing-function:cubic-bezier(.55,0,.45,1);animation-iteration-count:2;animation-fill-mode:forwards}
+/* Each piece is a composited HTML layer; the SVG inside is static.
+   Unified MV33 Orange (#ef6b19) backdrop + Dark Navy (#101b30) emblem & label (1:1 with landonorris.com).
+   Shared across cold boot, Taxi SPA route transitions (nested inside advancing "3"), and 3D helmet handoffs. */
+.mv-loader-breath{position:relative;width:min(30vw,210px);aspect-ratio:674/336;transform-origin:center;will-change:transform;animation:mv-loader-cycle 1.5s cubic-bezier(.55,0,.45,1) infinite}
+.mv-loader-breath .mv-loader-piece{display:block;position:absolute;inset:0;will-change:transform;animation-duration:1.5s;animation-timing-function:cubic-bezier(.55,0,.45,1);animation-iteration-count:infinite}
 .mv-loader-breath .mv-loader-piece svg{display:block;width:100%;height:100%}
+.mv-loader-breath .mv-loader-piece svg path{fill:#101b30!important}
+.mv-loader-label{position:absolute;left:50%;bottom:max(24px,3.2vh);transform:translateX(-50%);font:800 11px/1 'Mona Sans Variable',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#101b30;white-space:nowrap;pointer-events:none;transition:opacity 180ms ease}
 .mv-loader-breath .mv-loader-core{animation-name:mv-loader-core}
 .mv-loader-breath .mv-loader-left{animation-name:mv-loader-left;transform-origin:16.7% 63%}
 .mv-loader-breath .mv-loader-right{animation-name:mv-loader-right;transform-origin:83.3% 63%}

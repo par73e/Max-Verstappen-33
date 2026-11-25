@@ -1,5 +1,112 @@
 [
   {
+    "id": "vegas-2026",
+    "name": "Las Vegas",
+    "year": "2026",
+    "assetIndex": 0,
+    "image": "/max/archive/vegas-2026.webp",
+    "sourceImage": "/max/helmets/vegas-2026/view-00.jpg",
+    "worn": "/max/helmets/vegas-2026/worn.jpg",
+    "wornPosition": "50% 30%",
+    "gallery": [
+      "/max/helmets/vegas-2026/view-00.jpg",
+      "/max/helmets/vegas-2026/view-01.jpg",
+      "/max/helmets/vegas-2026/view-02.jpg",
+      "/max/helmets/vegas-2026/view-03.jpg",
+      "/max/helmets/vegas-2026/view-04.jpg"
+    ],
+    "sourceUrl": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-Las-Vegas-GP-2026-Mini-Helmet/M-RBR26244/"
+  },
+  {
+    "id": "brazil-2026",
+    "name": "Brazil",
+    "year": "2026",
+    "assetIndex": 0,
+    "image": "/max/archive/brazil-2026.webp",
+    "sourceImage": "/max/helmets/brazil-2026/view-00.jpg",
+    "worn": "/max/helmets/brazil-2026/worn.jpg",
+    "wornPosition": "50% 35%",
+    "gallery": [
+      "/max/helmets/brazil-2026/view-00.jpg",
+      "/max/helmets/brazil-2026/view-01.jpg",
+      "/max/helmets/brazil-2026/view-02.jpg",
+      "/max/helmets/brazil-2026/view-03.jpg",
+      "/max/helmets/brazil-2026/view-04.jpg"
+    ],
+    "sourceUrl": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-Brazil-GP-2026-Mini-Helmet/M-RBR26242/"
+  },
+  {
+    "id": "austin-2026",
+    "name": "Austin",
+    "year": "2026",
+    "assetIndex": 0,
+    "image": "/max/archive/austin-2026.webp",
+    "sourceImage": "/max/helmets/austin-2026/view-00.jpg",
+    "worn": "/max/helmets/austin-2026/worn.jpg",
+    "wornPosition": "50% 25%",
+    "gallery": [
+      "/max/helmets/austin-2026/view-00.jpg",
+      "/max/helmets/austin-2026/view-01.jpg",
+      "/max/helmets/austin-2026/view-02.jpg",
+      "/max/helmets/austin-2026/view-03.jpg",
+      "/max/helmets/austin-2026/view-04.jpg"
+    ],
+    "sourceUrl": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-Austin-GP-2026-Mini-Helmet/M-RBR26240/"
+  },
+  {
+    "id": "dutch-2026",
+    "name": "Dutch GP",
+    "year": "2026",
+    "assetIndex": 0,
+    "image": "/max/archive/dutch-2026.webp",
+    "sourceImage": "/max/helmets/dutch-2026/view-00.jpg",
+    "worn": "/max/helmets/dutch-2026/worn.jpg",
+    "wornPosition": "50% 35%",
+    "gallery": [
+      "/max/helmets/dutch-2026/view-00.jpg",
+      "/max/helmets/dutch-2026/view-01.jpg",
+      "/max/helmets/dutch-2026/view-02.jpg",
+      "/max/helmets/dutch-2026/view-03.jpg",
+      "/max/helmets/dutch-2026/view-04.jpg"
+    ],
+    "sourceUrl": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-Dutch-GP-2026-Mini-Helmet/M-RBR26238/"
+  },
+  {
+    "id": "orange-lion-2026",
+    "name": "Orange Lion",
+    "year": "2026",
+    "assetIndex": 0,
+    "image": "/max/archive/orange-lion-2026.webp",
+    "sourceImage": "/max/helmets/orange-lion-2026/view-00.jpg",
+    "worn": "/max/helmets/orange-lion-2026/worn.jpg",
+    "wornPosition": "50% 22%",
+    "gallery": [
+      "/max/helmets/orange-lion-2026/view-00.jpg",
+      "/max/helmets/orange-lion-2026/view-01.jpg",
+      "/max/helmets/orange-lion-2026/view-02.jpg",
+      "/max/helmets/orange-lion-2026/view-03.jpg",
+      "/max/helmets/orange-lion-2026/view-04.jpg"
+    ],
+    "sourceUrl": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-2026-Orange-Lion-Mini-Helmet/M-RBR26236/"
+  },
+  {
+    "id": "nurburgring-2026",
+    "name": "24h Nürburgring",
+    "year": "2026",
+    "assetIndex": 0,
+    "image": "/max/archive/nurburgring-2026.webp",
+    "sourceImage": "/max/helmets/nurburgring-2026/view-00.jpg",
+    "worn": "/max/helmets/nurburgring-2026/worn.jpg",
+    "wornPosition": "40% 30%",
+    "gallery": [
+      "/max/helmets/nurburgring-2026/view-00.jpg",
+      "/max/helmets/nurburgring-2026/view-01.jpg",
+      "/max/helmets/nurburgring-2026/view-02.jpg",
+      "/max/helmets/nurburgring-2026/view-03.jpg"
+    ],
+    "sourceUrl": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-24h-N%C3%BCrburgring-2026-Mini-Helmet/M-GEN26016/"
+  },
+  {
     "id": "season-2024",
     "name": "Season",
     "year": "2024",
@@ -38,5 +145,39 @@
     "sourceImage": "/max/helmet-04-01.jpg",
     "worn": "/max/helmet-worn-2023.jpg",
     "wornPosition": "74% 50%"
+  },
+  {
+    "id": "season-2017",
+    "name": "Season",
+    "year": "2017",
+    "assetIndex": 0,
+    "image": "/max/archive/season-2017.webp",
+    "sourceImage": "/max/helmets/season-2017/view-00.jpg",
+    "worn": "/max/helmets/season-2017/worn.jpg",
+    "wornPosition": "50% 35%",
+    "gallery": [
+      "/max/helmets/season-2017/view-00.jpg",
+      "/max/helmets/season-2017/view-01.jpg",
+      "/max/helmets/season-2017/view-02.jpg",
+      "/max/helmets/season-2017/view-03.jpg"
+    ],
+    "sourceUrl": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-2017-Season-Mini-Helmet/M-RBR25372/"
+  },
+  {
+    "id": "season-2015",
+    "name": "Debut Season",
+    "year": "2015",
+    "assetIndex": 0,
+    "image": "/max/archive/season-2015.webp",
+    "sourceImage": "/max/helmets/season-2015/view-00.jpg",
+    "worn": "/max/helmets/season-2015/worn.jpg",
+    "wornPosition": "50% 35%",
+    "gallery": [
+      "/max/helmets/season-2015/view-00.jpg",
+      "/max/helmets/season-2015/view-01.jpg",
+      "/max/helmets/season-2015/view-02.jpg",
+      "/max/helmets/season-2015/view-03.jpg"
+    ],
+    "sourceUrl": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-2015-Season-Mini-Helmet/RBR24293/"
   }
 ]

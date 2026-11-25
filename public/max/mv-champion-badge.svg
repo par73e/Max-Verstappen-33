@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 148" fill="none">
+  <defs>
+    <linearGradient id="mvGold" x1="0" y1="0" x2="460" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffb172"/>
+      <stop offset="48%" stop-color="#ef6b19"/>
+      <stop offset="100%" stop-color="#b84310"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="452" height="140" rx="18" fill="#101b30" stroke="url(#mvGold)" stroke-width="3.5"/>
+  <text x="32" y="52" fill="#f4f6fa" font-family="Mona Sans Variable,Arial,sans-serif" font-weight="800" font-size="14.5" letter-spacing="4.2">FOUR-TIME WORLD CHAMPION</text>
+  <text x="32" y="112" fill="url(#mvGold)" font-family="Brier,Georgia,serif" font-weight="700" font-size="48" letter-spacing="-0.5">2021–2024</text>
+  <g transform="translate(342,66) scale(0.118)">
+    <path d="M561.703 156.65L673.914 268.775H449.493L561.703 156.65Z" fill="#f4f6fa"/>
+    <path d="M112.21 156.65L224.747 268.775H0L112.21 156.65Z" fill="#f4f6fa"/>
+    <path d="M336.957 335.725L0 0L213.33 33.475L336.957 156.65L460.584 33.475L673.914 0L336.957 335.725Z" fill="#ef6b19"/>
+  </g>
+</svg>

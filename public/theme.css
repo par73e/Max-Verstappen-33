@@ -32,6 +32,11 @@ html[data-mv-at-end="true"] .nav-brand text{fill:var(--mv-navy)!important}
 
 /* Embedded Rive artwork shares palette roles without changing its animation. */
 canvas[data-rive-file],canvas[data-rive-nav-hamburger],canvas[data-rive-ln4],canvas[data-rive-mob-landscape]{filter:url(#mv-rive-palette)}
+/* Keep the hamburger button integrated with dark scenes instead of a white sticker box. */
+.nav[data-nav-theme="light"] .nav-ham{background:rgba(16,27,48,.52);border:1px solid rgba(244,246,250,.22);border-radius:.74rem;overflow:hidden;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background-color .3s ease,border-color .3s ease}
+.nav[data-nav-theme="light"] .nav-ham canvas[data-rive-nav-hamburger]{filter:invert(1) hue-rotate(180deg)!important}
+.home-collab-marquee-svg{object-fit:contain;width:auto!important;max-width:none}
+.footer-marquee-svg img{height:100%;width:auto;object-fit:contain;display:block}
 /* Added edition links stay in the left footer lane, away from the helmet. */
 .footer-links-col .mv-editions{flex-direction:column;align-items:center;gap:8px;margin:18px 0}
 .footer-links-col .mv-editions a{font-size:11px;padding:10px 12px}

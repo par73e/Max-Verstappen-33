@@ -14,10 +14,10 @@ canvas[data-rive-file="signature"]{opacity:0!important}
 .mv-mobile-wordmark{color:#101b30;text-align:center;line-height:.85}
 .mv-mobile-wordmark span{display:block;font-family:Brier,serif;font-size:clamp(60px,15vw,110px)}
 .mv-mobile-wordmark strong{display:block;font-family:'Mona Sans Variable',sans-serif;font-size:clamp(28px,6.9vw,64px);font-weight:900;letter-spacing:-.04em}
-h2[data-zh]::after{content:attr(data-zh);display:block;margin-top:12px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.5;letter-spacing:.12em;font-weight:400}
 .helmet-grid-item-img-helmet,.helmet-grid-item-reveal-img{mix-blend-mode:normal}
 .helmet-grid-item{cursor:pointer}
-.mv-fan-label{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:10px/1.5 system-ui,sans-serif;letter-spacing:.15em;text-align:center;color:inherit;pointer-events:none;white-space:nowrap}
+.otot-home-img{object-fit:contain!important;object-position:right bottom}
+.otot-home-img.is-helmet{object-fit:contain!important;object-position:left bottom}
 .mv-signature-overlay{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;opacity:0;mix-blend-mode:normal;pointer-events:none}
 .mv-signature-image{mix-blend-mode:normal;filter:none}
 .mv-panel{position:fixed;inset:0;z-index:1000;background:#101b30;color:#f4f6fa;overflow:auto;padding:100px max(25px,6vw) 70px;overscroll-behavior:contain}
@@ -31,7 +31,7 @@ h2[data-zh]::after{content:attr(data-zh);display:block;margin-top:12px;font-fami
 .mv-panel--helmet .mv-panel-grid img{object-fit:contain;background:#080e19}
 .mv-panel-content{animation:mv-panel-enter .55s cubic-bezier(.16,1,.3,1) both}
 @keyframes mv-panel-enter{from{transform:translateY(40px);opacity:.1}to{transform:translateY(0);opacity:1}}
-@media(max-width:767px){.mv-panel-grid{grid-template-columns:1fr 1fr;gap:15px}.mv-panel{padding:100px 20px 40px}.mv-fan-label{bottom:16px;font-size:9px}.mv-panel-close{width:50px;height:50px}.mv-zh{font-size:.8em}}
+@media(max-width:767px){.mv-panel-grid{grid-template-columns:1fr 1fr;gap:15px}.mv-panel{padding:100px 20px 40px}.mv-panel-close{width:50px;height:50px}.mv-zh{font-size:.8em}}
 @media(prefers-reduced-motion:reduce){.mv-panel-content{animation:none}}
 .mv-transition-logo{position:absolute;left:50%;top:50%;width:clamp(90px,16vw,220px);height:auto;transform:translate(-50%,-50%);pointer-events:none}
 /* MV identity marks; global scene and control roles are owned by theme.css. */
@@ -39,7 +39,7 @@ h2[data-zh]::after{content:attr(data-zh);display:block;margin-top:12px;font-fami
 .mv-model-credit{display:block;font:11px/1.65 system-ui,sans-serif;max-width:58ch;color:#a6b6cb;margin-top:24px}
 .mv-editions{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.mv-editions a{display:inline-block;padding:12px 18px;border:1px solid currentColor;border-radius:8px;color:#ef6b19;font:700 13px/1.3 system-ui,sans-serif;text-decoration:none}.mv-editions a:hover{background:#ef6b19;color:#080e19}
 .mv-editions a{color:#b73d03}.nav-menu-links-col .mv-editions a,.footer-links-col .mv-editions a{color:#ffab73}.mv-editions a:hover{color:#080e19}
-.mv-intro{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}.transition-w[data-phase]{z-index:9999!important}.transition-w[data-phase="loading"],.transition-w[data-phase="revealing"]{opacity:1!important}
+.mv-intro{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}.transition-w[data-phase]{z-index:9999!important}.transition-w[data-phase="loading"],.transition-w[data-phase="ready"],.transition-w[data-phase="revealing"],.transition-w[data-phase="route-covering"],.transition-w[data-phase="route-hold"],.transition-w[data-phase="route-revealing"]{opacity:1!important}
 
 /* Follow the reference Rive logo-active input, using one reversible sequence. */
 .mv-logo-overlay{overflow:visible;transform-origin:50% 50%;transition:transform .55s cubic-bezier(.65,0,.35,1),opacity .4s ease;will-change:transform;pointer-events:none}
@@ -70,3 +70,9 @@ h2[data-zh]::after{content:attr(data-zh);display:block;margin-top:12px;font-fami
 
 .helmet-grid-item[data-mv-worn] .mv-helmet-reveal-photo{position:absolute;inset:0;transform:translate3d(0,100%,0);will-change:transform}
 .is-otot-home-end{object-position:44% 44%}
+/* Section 6 (.is-lando-exe) editorial gallery framing: eliminate .is-clip letterboxing and keep floating cards inside viewport without covering subject. */
+.exe-cta-img-w.is-2 .image.is-exe-scroll.is-clip{object-fit:cover!important;object-position:center 65%}
+@media(min-width:992px){
+ .exe-cta-img-w.is-2{width:21rem;height:14.5rem;inset:3.2rem -9.5rem auto auto}
+ .exe-cta-img-w.is-4{inset:auto auto -14rem -8.5rem}
+}

@@ -4184,5 +4184,374 @@
     "role": "max-photo",
     "status": "downloaded",
     "dimensions": "935x623"
+  },
+  {
+    "path": "public/max/archive/vegas-2026.webp",
+    "url": "https://assets.redbullshop.com/images/f_auto,q_auto/t_product-detail-3by4/products/RBR/2026/M-RBR26244_5_1/1-2-Max-Verstappen-Las-Vegas-GP-2026-Mini-Helmet.jpg",
+    "source": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-Las-Vegas-GP-2026-Mini-Helmet/M-RBR26244/",
+    "role": "max-helmet-archive",
+    "bytes": 118764,
+    "sha256": "0e17f8053dc3aca6e7d9e3464591eedae49e1c36d52e9a4c34f2b4f547ee5569",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/archive/brazil-2026.webp",
+    "url": "https://assets.redbullshop.com/images/f_auto,q_auto/t_product-detail-3by4/products/RBR/2026/M-RBR26242_5_1/1-2-Max-Verstappen-Brazil-GP-2026-Mini-Helmet.jpg",
+    "source": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-Brazil-GP-2026-Mini-Helmet/M-RBR26242/",
+    "role": "max-helmet-archive",
+    "bytes": 109482,
+    "sha256": "1d0ad8c6870c2351f79f54a0f477511f2156c9f755e60505339c86488dd8d2bc",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/archive/austin-2026.webp",
+    "url": "https://assets.redbullshop.com/images/f_auto,q_auto/t_product-detail-3by4/products/RBR/2026/M-RBR26240_5_M01/1-2-Max-Verstappen-Austin-GP-2026-Mini-Helmet.jpg",
+    "source": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-Austin-GP-2026-Mini-Helmet/M-RBR26240/",
+    "role": "max-helmet-archive",
+    "bytes": 109154,
+    "sha256": "c3b64d6624b8615972bbb1d91f9e1503a5ba1ef2afa29f5d5e69a21ac43fd207",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/archive/dutch-2026.webp",
+    "url": "https://assets.redbullshop.com/images/f_auto,q_auto/t_product-detail-3by4/products/RBR/2026/M-RBR26238_5_1/1-2-Max-Verstappen-Dutch-GP-2026-Mini-Helmet.jpg",
+    "source": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-Dutch-GP-2026-Mini-Helmet/M-RBR26238/",
+    "role": "max-helmet-archive",
+    "bytes": 117626,
+    "sha256": "7244bb21352bcbd4e0ffea88f60c4c2fc8c19be955d931fdc6b5fbe5bd67ddc8",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/archive/orange-lion-2026.webp",
+    "url": "https://assets.redbullshop.com/images/f_auto,q_auto/t_product-detail-3by4/products/RBR/2026/M-RBR26236_5_1/1-2-Max-Verstappen-2026-Orange-Lion-Mini-Helmet.jpg",
+    "source": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-2026-Orange-Lion-Mini-Helmet/M-RBR26236/",
+    "role": "max-helmet-archive",
+    "bytes": 142002,
+    "sha256": "c483bc0952a493a863bee1e78271f56dacead27262e1b062f76ca08430f8b9f9",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/archive/nurburgring-2026.webp",
+    "url": "https://assets.redbullshop.com/images/f_auto,q_auto/t_product-detail-3by4/products/GEN/2026/M-GEN26016_5_1/1-2-Max-Verstappen-24h-Nuerburgring-2026-Mini-Helmet.jpg",
+    "source": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-24h-N%C3%BCrburgring-2026-Mini-Helmet/M-GEN26016/",
+    "role": "max-helmet-archive",
+    "bytes": 94404,
+    "sha256": "6a6b523b1990cf4817805d86f4cafbe32fa616531491c992d7071b5be4db93b0",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/archive/season-2017.webp",
+    "url": "https://assets.redbullshop.com/images/f_auto,q_auto/t_product-detail-3by4/products/RBR/2025/M-RBR25372_5_1/1-2-Max-Verstappen-2017-Season-Mini-Helmet.jpg",
+    "source": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-2017-Season-Mini-Helmet/M-RBR25372/",
+    "role": "max-helmet-archive",
+    "bytes": 102022,
+    "sha256": "b9ee30421292cf5f67d57398b8bd85e9cd4b8a17122ecd5dc4640e1a9a53a8fe",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/archive/season-2015.webp",
+    "url": "https://assets.redbullshop.com/images/f_auto,q_auto/t_product-detail-3by4/products/RBR/2024/RBR24293_5_1/1-2-Max-Verstappen-2015-Season-Mini-Helmet.jpg",
+    "source": "https://www.redbullshop.com/en-int/p/1%3A2-Max-Verstappen-2015-Season-Mini-Helmet/RBR24293/",
+    "role": "max-helmet-archive",
+    "bytes": 126632,
+    "sha256": "1142997221da7b5e60cdbe5a85d398056797b04c7c37c1a83f389c3e265a3f52",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-kart-00.jpg",
+    "url": "https://news.verstappen.com/img/2026/Max_vs_100/Predrag_Vuckovic_20260916_MAXVS100_9630-39b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/701/",
+    "role": "max-curated",
+    "bytes": 138029,
+    "sha256": "ea07707aa3425b2537c4900b5af6f03d7c8f7f614b09da978c177ccc2a2332e2",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-kart-01.jpg",
+    "url": "https://news.verstappen.com/img/2026/Max_vs_100/Predrag_Vuckovic_20260916_MAXVS100_9094-38b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/701/",
+    "role": "max-curated",
+    "bytes": 183796,
+    "sha256": "1c52448fca5b2b74a4bb114961bc645e0a74d20f9ab280fe83865c937374df63",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-kart-02.jpg",
+    "url": "https://news.verstappen.com/img/2026/Max_vs_100/Predrag_Vuckovic_20260916_MAXVS100_7171-37b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/701/",
+    "role": "max-curated",
+    "bytes": 135807,
+    "sha256": "9b5b63ceb7a0b23b3b03689e0a19f5b7b117da270f3d672c18878cff2a0dfd88",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-kart-03.jpg",
+    "url": "https://news.verstappen.com/img/2026/Max_vs_100/Predrag_Vuckovic_20260916_MAXVS100_7154-36b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/701/",
+    "role": "max-curated",
+    "bytes": 148256,
+    "sha256": "262352abf55abd8d789715bd765e4195e2edc5c291cf9d484dbb8173f871c3a1",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-kart-04.jpg",
+    "url": "https://news.verstappen.com/img/2026/Max_vs_100/Predrag_Vuckovic_20260916_MAXVS100_7053-35b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/701/",
+    "role": "max-curated",
+    "bytes": 148244,
+    "sha256": "c7bba01c77cb9753eb8b3cd7ebac25d6c4f41a7fd6244b81ba420529acbb125a",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-kart-05.jpg",
+    "url": "https://news.verstappen.com/img/2026/Max_vs_100/Predrag_Vuckovic_20260916_MAXVS100_10224-34b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/701/",
+    "role": "max-curated",
+    "bytes": 155393,
+    "sha256": "9e6f492163b90d36ddad68f47944d078c9305a404c0ae31528a70d33cd483c10",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-casual-00.jpg",
+    "url": "https://news.verstappen.com/img/2026/Algemene_Max_fotos/mv_vdk-selection-75-2b.jpg",
+    "source": "https://news.verstappen.com/en/article/6356/",
+    "role": "max-curated",
+    "bytes": 131968,
+    "sha256": "d826af24088f3cb4a9b69235e486b4e1074c531bccdbad91fd8b22ca3bcd340b",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-casual-01.jpg",
+    "url": "https://news.verstappen.com/img/2026/Algemene_Max_fotos/mv_vdk-selection-2-1b.jpg",
+    "source": "https://news.verstappen.com/en/article/6356/",
+    "role": "max-curated",
+    "bytes": 156748,
+    "sha256": "7ae259fd6c0d4005494029e2d4c7efba5d502e77e278abfb91e721c3e0435bf8",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/off-casual-02.jpg",
+    "url": "https://news.verstappen.com/img/2026/Algemene_Max_fotos/mv_vdk-selection-79-3b.jpg",
+    "source": "https://news.verstappen.com/en/article/6356/",
+    "role": "max-curated",
+    "bytes": 134089,
+    "sha256": "fdb6f3cd8b1e1ea52dca0364053e35aacbf294a42ab12c328e1d36a4c593053d",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-lv-01.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Las_Vegas_-_Nevada/261122_R21_LAS_VEGAS_DP_FB0_5373-22b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/710/",
+    "role": "max-curated",
+    "bytes": 175458,
+    "sha256": "39e5c40b5f645d9c33a5aa350aa395797ee3cf721f50d07dade48a9d3642118a",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-lv-02.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Las_Vegas_-_Nevada/261122_R21_LAS_VEGAS_DP_EA010067-21b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/710/",
+    "role": "max-curated",
+    "bytes": 124516,
+    "sha256": "842d2153a82a278c5d0bddbacb14fa59d919dda9f846deaa71792bebea09da06",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-lv-03.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Las_Vegas_-_Nevada/261122_R21_LAS_VEGAS_DP_VA1_8351-20a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/710/",
+    "role": "max-curated",
+    "bytes": 46132,
+    "sha256": "43392ccaf846f02fdaa90f8b8f80a1bbd02ff8e45245b51718c794fd6df3d599",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-lv-04.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Las_Vegas_-_Nevada/261122_R21_LAS_VEGAS_DP_FB9_9400-18b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/710/",
+    "role": "max-curated",
+    "bytes": 116631,
+    "sha256": "e3fdca4d36e41d2084ea9c004ed18256089b1e82ad35c4d62b713348c86ad464",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-us-01.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Verenigde_Staten_-_Austin/SI202610251130-6a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/707/",
+    "role": "max-curated",
+    "bytes": 124487,
+    "sha256": "fecd9973692f383cf4560c8d15b59c8c0d64b24bf9047f964d8f548644131841",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-us-02.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Verenigde_Staten_-_Austin/SI202610260003-5a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/707/",
+    "role": "max-curated",
+    "bytes": 81529,
+    "sha256": "7ab8acf4da03adb6ed104b195b3d01ee3ef6f540ae309cc11bffd8fc1d797f76",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-us-04.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Verenigde_Staten_-_Austin/SI202610251125_hires_jpeg_24bit_rgb-12a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/707/",
+    "role": "max-curated",
+    "bytes": 64201,
+    "sha256": "bc7d95e94e6fba1e96801153e50721fdebb378b4095ccd5a8be7142d5627254b",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-br-01.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Sao_Paulo_-_Interlagos/261108_R20_BRAZIL_DP_VA1_8092-1a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/709/",
+    "role": "max-curated",
+    "bytes": 91075,
+    "sha256": "b26d0512769e1bd6f0b6383380a3c2d934306da8a186c596c81e93d7570a62a0",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/celebration-br-02.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Sao_Paulo_-_Interlagos/SI202611080467_hires_jpeg_24bit_rgb-19a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/709/",
+    "role": "max-curated",
+    "bytes": 66182,
+    "sha256": "1ed573a682cdef4232ef26c7a20cd816c94e054e1a8dab1b1b00afe080708429",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/gt3-00.jpg",
+    "url": "https://news.verstappen.com/img/2026/GTWC_Endurance_Cup_-_Portimao_Portugal/GTWC_PORTIMAO26_DK__DK7603-1-10a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/706/",
+    "role": "max-curated",
+    "bytes": 59888,
+    "sha256": "1a14790fe8759547bfbc9879882f7efafd0e55c45a1254c9aee56068a4210c5d",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/gt3-01.jpg",
+    "url": "https://news.verstappen.com/img/2026/GTWC_Endurance_Cup_-_Portimao_Portugal/GTWC_PORTIMAO26_DK__DK6981-1-9a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/706/",
+    "role": "max-curated",
+    "bytes": 47754,
+    "sha256": "c02be39e3889a4988a5c7b9ffb13c846f320cf1ed76d4664011bc442b5730c6b",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/gt3-02.jpg",
+    "url": "https://news.verstappen.com/img/2026/GTWC_Endurance_Cup_-_Portimao_Portugal/GTWC_PORTIMAO26_DK_P6A4482-1-7a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/706/",
+    "role": "max-curated",
+    "bytes": 42874,
+    "sha256": "f6494bb3609d47de7a21b24ce76c83064dd418f06aba8eb82e359fc5ba8eda02",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/gt3-03.jpg",
+    "url": "https://news.verstappen.com/img/2026/GTWC_Endurance_Cup_-_Portimao_Portugal/GTWC1126_101719132520796SVS-6a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/706/",
+    "role": "max-curated",
+    "bytes": 89056,
+    "sha256": "93c80629c0fc791677446bd874006ad393c5f98737f8be682fb4a8240fcb0252",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/gt3-04.jpg",
+    "url": "https://news.verstappen.com/img/2026/GTWC_Endurance_Cup_-_Portimao_Portugal/GTWC1126_101718054241820LW_LW-4a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/706/",
+    "role": "max-curated",
+    "bytes": 113613,
+    "sha256": "a360e84b8d5f2ac1c0fa9eeb2a1ae6ecaad4ef67b0da246f132e51c3ad009e67",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/gt3-05.jpg",
+    "url": "https://news.verstappen.com/img/2026/GTWC_Endurance_Cup_-_Portimao_Portugal/GTWC1126_101717102240677LW_LW-3a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/706/",
+    "role": "max-curated",
+    "bytes": 89118,
+    "sha256": "15370400f31a07008510cc2ef91764edbbe00188038c286d3fee341bfd594841",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/sim-00.jpg",
+    "url": "https://news.verstappen.com/img/2026/Algemene_autosport/VerstappenSimRacing2026-1-1b.jpg",
+    "source": "https://news.verstappen.com/en/article/6112/",
+    "role": "max-curated",
+    "bytes": 171804,
+    "sha256": "e76ff28aeedceec11925cc0eb3be0e27eb5a41913ea16153371e1e6d81e48587",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/sim-01.jpg",
+    "url": "https://news.verstappen.com/img/2026/Algemene_autosport/VerstappenSimRacing2026-4-4b.jpg",
+    "source": "https://news.verstappen.com/en/article/6112/",
+    "role": "max-curated",
+    "bytes": 189047,
+    "sha256": "e08c32a90c4df1a26216af0c70cb31dcd65d3edd7cd6edab73b506c1a1cf8cdf",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/sim-02.jpg",
+    "url": "https://news.verstappen.com/img/2026/Algemene_autosport/VerstappenSimRacing2026-3-3b.jpg",
+    "source": "https://news.verstappen.com/en/article/6112/",
+    "role": "max-curated",
+    "bytes": 202031,
+    "sha256": "608fb08bc8ace69aaeccfeba43a0712721810956cf0a42bff3fb1b87adddb0aa",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/sim-03.jpg",
+    "url": "https://news.verstappen.com/img/2026/Algemene_autosport/VerstappenSimRacing2026-5-5b.jpg",
+    "source": "https://news.verstappen.com/en/article/6112/",
+    "role": "max-curated",
+    "bytes": 200130,
+    "sha256": "41bdf9c3381ac41375e2b8776295f8a678911756a65b6a5ae4d1c9c2678bc0d8",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/exe-1-hero-portrait.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Las_Vegas_-_Nevada/261122_R21_LAS_VEGAS_DP_VA1_8351-20a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/710/",
+    "role": "max-curated",
+    "bytes": 28322,
+    "sha256": "589d1cfb3776f5eb68c521b8250eb10ba4388d52ddf74bf1295b2928dfb39773",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/exe-2-landscape.jpg",
+    "url": "https://news.verstappen.com/img/2026/GTWC_Endurance_Cup_-_Portimao_Portugal/GTWC_PORTIMAO26_DK_P6A4482-1-7a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/706/",
+    "role": "max-curated",
+    "bytes": 42874,
+    "sha256": "f6494bb3609d47de7a21b24ce76c83064dd418f06aba8eb82e359fc5ba8eda02",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/menu-01.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Las_Vegas_-_Nevada/261122_R21_LAS_VEGAS_DP_VA1_8351-20a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/710/",
+    "role": "max-curated",
+    "bytes": 46132,
+    "sha256": "43392ccaf846f02fdaa90f8b8f80a1bbd02ff8e45245b51718c794fd6df3d599",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/menu-02.jpg",
+    "url": "https://news.verstappen.com/img/2026/Max_vs_100/Predrag_Vuckovic_20260916_MAXVS100_7171-37a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/701/",
+    "role": "max-curated",
+    "bytes": 72343,
+    "sha256": "49776d59b3f4b762bde1e7d6774844f005cfee16320023c7661dab7f10efd718",
+    "status": "downloaded"
+  },
+  {
+    "path": "public/max/curated/menu-03.jpg",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Las_Vegas_-_Nevada/261122_R21_LAS_VEGAS_DP_EA029395-17a.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/710/",
+    "role": "max-curated",
+    "bytes": 77500,
+    "sha256": "1a5ba330ac2056c8fb2d3cffd5fa7f2f7f2f655173aa502fe6ad2b29a415ab20",
+    "status": "downloaded"
   }
 ]
