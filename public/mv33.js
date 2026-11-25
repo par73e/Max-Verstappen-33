@@ -108,8 +108,24 @@
    item.addEventListener('focus',()=>{prepare();update();});
    item.addEventListener('blur',update);
    motion.addEventListener('change',update);
-   prepare();
+   item._mvPrepare=prepare;
   });
+  // Defer decoding of lazy worn photos until helmet archive approaches viewport (0 KB cold-boot blocking).
+  const archiveRoot=document.querySelector('.home-helmets');
+  if(archiveRoot&&archiveItems.length&&!archiveRoot.dataset.mvObserved){
+   archiveRoot.dataset.mvObserved='1';
+   if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(entries=>{
+     if(entries.some(e=>e.isIntersecting)){
+      io.disconnect();
+      archiveItems.forEach(it=>it._mvPrepare?.());
+     }
+    },{rootMargin:'500px 0px'});
+    io.observe(archiveRoot);
+   }else{
+    archiveItems.forEach(it=>it._mvPrepare?.());
+   }
+  }
  }
 
  mountViewEnhancements();

@@ -10,7 +10,7 @@
       expands to reveal the destination page.
    3. Standalone 3D helmet / assets handoff: continues the exact same live-animating MV emblem on the orange curtain. */
 (() => {
- const CYCLE_MS=1500,MIN_CYCLES=2,BOUNDARY_EPS_MS=8,HANDOFF_KEY='mv33:route-handoff';
+ const CYCLE_MS=1500,MIN_CYCLES=1,BOUNDARY_EPS_MS=8,HANDOFF_KEY='mv33:route-handoff';
  const BG_ORANGE='#ef6b19',INK_NAVY='#101b30';
  const ROUTE_LOGO_SCALE=0.46;
  let root,mask,logo,shade,routeLayer,frame=0,timer=0,helmetGateTimer=0,phase='idle',mode='boot',startedAt=0,cycles=0;

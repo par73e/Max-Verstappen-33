@@ -156,10 +156,12 @@ for i,item in enumerate(items):
         top=(411-(y1-y0)*scale)/2-y0*scale-411*.01
         image['style']=f'width:{bitmap.width*scale/406.89*100:.4f}%;height:{bitmap.height*scale/411*100:.4f}%;left:{left/406.89*100:.4f}%;top:{top/411*100:.4f}%'
     reveal=item.select_one('.helmet-grid-item-reveal-img')
-    reveal['src']=card['worn'];reveal['alt']=f"Max Verstappen wearing {card['name']} {card['year']}"
+    worn_webp=f"/max/archive/{card['id']}-worn.webp"
+    reveal['src']=worn_webp if (PUBLIC/worn_webp.lstrip('/')).exists() else card['worn']
+    reveal['alt']=f"Max Verstappen wearing {card['name']} {card['year']}"
     reveal.attrs.pop('srcset',None);reveal.attrs.pop('sizes',None)
     reveal['style']=f'object-position:{card["wornPosition"]};transform:scale({card.get("wornScale",1)});transform-origin:{card["wornPosition"]}'
-    reveal['loading']='eager';reveal['decoding']='async';reveal['fetchpriority']='low'
+    reveal['loading']='lazy';reveal['decoding']='async';reveal['fetchpriority']='low'
     window=soup.new_tag('div');window['class']=['mv-helmet-reveal-window'];window['aria-hidden']='true'
     photo=soup.new_tag('div');photo['class']=['mv-helmet-reveal-photo']
     reveal.wrap(photo);photo.wrap(window)
@@ -484,7 +486,9 @@ engine=engine.replace('this.width>768?Math.min(window.devicePixelRatio,1.25):Mat
 # and never submit WebGL work for a hidden document. Use the actual frame delta.
 engine=engine.replace('update(){if(this.isLoaded){if(this.renderer.update()',
     'update(){if(document.hidden)return;if(window.mv33RenderBudget){if(!window.mv33RenderBudget.beginFrame())return;this.time.delta=Math.min(window.mv33RenderBudget.deltaMs,33.3333333333)/10;}if(this.isLoaded){if(this.renderer.update()')
-# Retain the source boot sequencing, wiring cold-boot mount + orange "33" SPA route transition.
+# Retain the source boot sequencing, wiring cold-boot mount + orange "3" SPA route transition.
+# Trim redundant 1000ms extra delay in mL() to 150ms since intro.js enforces a clean integer cycle.
+engine=engine.replace('AL(),C(),O$(),setTimeout(()=>{H$()},1000)','AL(),C(),O$(),setTimeout(()=>{H$()},150)')
 start=engine.index('async function BL(){');end=engine.index('var xU,mj=',start)
 engine=engine[:start]+"async function BL(){window.mv33Transition.mount();xJ={initialInput:{value:true},transitionInInput:{value:false},transitionOutInput:{value:false}};return xJ;}function EL(){window.mv33Transition.routeCover();}function H$(){window.mv33Transition.reveal();}"+engine[end:]
 # Fix strict-mode undeclared identifier in Calendar enter handler b$(), add Calendar leave cleanup, and normalize trailing slashes in ID().

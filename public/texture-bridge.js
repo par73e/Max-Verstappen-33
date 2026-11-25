@@ -6,7 +6,8 @@
  const image=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});
  const canvas=(w=2048,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
  const portraits=(async()=>{
-  const [photo,cutout,depthImage]=await Promise.all([image('/max/portrait-serious-2k.png'),image('/max/portrait-serious-2k.png'),image('/max/portrait-serious-depth.png')]);
+  const [photo,depthImage]=await Promise.all([image('/max/portrait-serious-2k.webp'),image('/max/portrait-serious-depth.webp')]);
+  const cutout=photo;
   // Fit the serious portrait to the reference helmet/head relationship.
   // One registration for RGB, opacity and depth keeps facial relief aligned.
   const portraitScale=1.13,eyeAnchor={x:1042,y:940};
