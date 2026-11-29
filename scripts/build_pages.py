@@ -1,8 +1,9 @@
 """Adapt retained page DOMs; keep source hooks for the original page controllers."""
-import copy, hashlib, json, re, urllib.parse, urllib.request
+import copy, hashlib, html, json, re, urllib.parse, urllib.request
 from pathlib import Path
 from datetime import date
 from bs4 import BeautifulSoup, NavigableString, Comment
+from PIL import Image
 from theme import theme_colors
 ROOT=Path(__file__).resolve().parents[1];PUBLIC=ROOT/'public'
 assets=json.loads((ROOT/'max-assets.json').read_text());bio=json.loads((ROOT/'content/max.json').read_text())
@@ -29,6 +30,90 @@ def local(url):
  if name.endswith('.svg'):
   themed=PUBLIC/'theme-vectors'/name;themed.parent.mkdir(exist_ok=True);themed.write_text(theme_colors(p.read_text()));return '/theme-vectors/'+urllib.parse.quote(name)
  return '/reference/'+urllib.parse.quote(name)
+
+def upsert_manifest(records):
+ """Add or replace asset ledger records by path; rewrite the ledger only when something changed."""
+ path=ROOT/'assets-manifest.json';text=path.read_text()
+ kept=[r for r in json.loads(text) if r.get('path') not in {n['path'] for n in records}]
+ written=json.dumps(kept+records,ensure_ascii=False,indent=2)+'\n'
+ if written!=text:path.write_text(written)
+
+CALENDAR_2026_SOURCE=ROOT/'assets/source/calendar-2026'
+CALENDAR_2026_DIR=PUBLIC/'max/calendar-2026'
+CALENDAR_2026_WIDTH=640
+def calendar_2026_photos():
+ """Light WebP copies of the 2026 round photographs for the /calendar/ hover card, keyed by round number.
+ The originals (assets/source/calendar-2026) stay out of the site; each copy is resized only, never retouched."""
+ index=CALENDAR_2026_SOURCE/'manifest.json'
+ if not index.exists():return {}
+ CALENDAR_2026_DIR.mkdir(parents=True,exist_ok=True)
+ photos={};records=[]
+ for item in json.loads(index.read_text()):
+  src=ROOT/item['file'];out=CALENDAR_2026_DIR/f"r{int(item['round']):02d}-{item['slug']}.webp"
+  if hashlib.sha256(src.read_bytes()).hexdigest()!=item['sha256']:raise SystemExit(f'calendar source does not match its recorded sha256: {src}')
+  if not out.exists() or out.stat().st_mtime<src.stat().st_mtime:
+   with Image.open(src) as im:
+    im=im.convert('RGB').resize((CALENDAR_2026_WIDTH,round(im.height*CALENDAR_2026_WIDTH/im.width)),Image.LANCZOS)
+    im.save(out,'WEBP',quality=82,method=6)
+  data=out.read_bytes()
+  photos[int(item['round'])]={'path':'/'+str(out.relative_to(PUBLIC)),'raceName':item['raceName']}
+  records.append({'path':str(out.relative_to(ROOT)),'url':item['url'],'source':item['sourcePage'],'role':'max-calendar-2026-hover',
+                  'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'status':'derived',
+                  'method':f"WebP {CALENDAR_2026_WIDTH} px wide, quality 82, from the {item['width']}x{item['height']} photograph; resized only, no retouching."})
+ upsert_manifest(records)
+ return photos
+
+def hover_image(row,src='',alt=''):
+ """The hidden per-row photograph the engine copies into the hover card. A row without one keeps Webflow's 'no image'
+ marker (w-dyn-bind-empty) and has no src attribute at all: an empty src="" makes the browser request the page's own
+ URL again and logs an error (the calendar's console errors), and the engine never pops a card for that row."""
+ img=row.select_one('[data-stat-hover-img]')
+ if img is None:
+  if not src:return None
+  row.insert(0,fragment(f'<div class="display-none"><img class="f1-highlight-img-item" data-stat-hover-img="" loading="lazy" src="{html.escape(src,quote=True)}" alt="{html.escape(alt,quote=True)}"></div>'))
+  img=row.select_one('[data-stat-hover-img]')
+ img['src']=src;img['alt']=alt;img.attrs.pop('srcset',None);img.attrs.pop('sizes',None)
+ if not src:img.attrs.pop('src',None)
+ classes=[c for c in (img.get('class') or []) if c!='w-dyn-bind-empty']
+ if not src:classes.append('w-dyn-bind-empty')
+ if classes:img['class']=classes
+ else:del img['class']
+ return img
+
+def promote_completed_rounds(view,completed):
+ """A round belongs to the results table once its result is in the snapshot. On the reference site the schedule list
+ only holds rounds still to run, so a completed round found there is rendered again from a results row (round badge,
+ day and year cells, result cells, photograph hover) with its circuit and session data carried over, and the schedule
+ copy is dropped. Re-labelling it in place is not enough: a schedule row has a date range instead of a date, no
+ photograph, and hovers the circuit visualiser."""
+ season=next(iter(view.select('.f1-highlight-collection-w[data-mouse-area="highlights"] > .f1-highlight-collection')),None)
+ schedule=next(iter(view.select('.f1-highlight-collection-w[data-mouse-area="schedule"] > .f1-highlight-collection')),None)
+ model=season.select_one('[data-cal-item].is-previous') if season is not None else None
+ if model is None or schedule is None:return
+ for old in list(schedule.select('[data-cal-item]')):
+  rnd=old.select_one('[data-text-format="round"]');rnd_val=rnd.get_text(strip=True) if rnd else ''
+  if rnd_val not in completed:continue
+  row=copy.deepcopy(model)
+  carried={};slots={}
+  for el in old.select('[data-cal-list]'):carried.setdefault(el['data-cal-list'],[]).append(el)
+  for el in row.select('[data-cal-list]'):slots.setdefault(el['data-cal-list'],[]).append(el)
+  for key,els in slots.items():
+   for el,prev in zip(els,carried.get(key,[])):
+    if el.name=='img':el['src']=prev.get('src','');el['alt']=prev.get('alt','')
+    elif not key.endswith(('-result','-pos')):text(el,prev.get_text(strip=True))
+   # Results are bound from the snapshot below, so a completed round no longer carries the 'no result yet' marker.
+   if key.endswith(('-result','-pos')):
+    for el in els:
+     kept=[c for c in (el.get('class') or []) if c!='w-dyn-bind-empty']
+     if kept:el['class']=kept
+     else:del el['class']
+  cells=row.select(':scope > .f1-highlight-grid-item');old_cells=old.select(':scope > .f1-highlight-grid-item')
+  text(row.select_one('[data-text-format="round"]'),rnd_val)
+  text(cells[1].select_one('.text-on-t-stat-label-major'),old_cells[1].select_one('.text-on-t-stat-label-major').get_text(strip=True))
+  day,month,year=re.match(r'(\d+)/(\d+)/(\d+)',old.select_one('[data-cal-list="date-actual"]').get_text(strip=True)).groups()
+  when=date(int(year),int(month),int(day));labels=cells[2].select('.text-on-t-stat-label-major')
+  text(labels[0],when.strftime('%-d %b'));text(labels[1],when.strftime('%y'))
+  season.append(row);old.decompose()
 
 BRAND_MARKS=[
  ('oracle-redbull','Oracle Red Bull Racing'),
@@ -122,7 +207,11 @@ def adapt_view(view,photo_pool=None):
   src=img.get('src','');classes=' '.join(img.get('class',[]))
   if '/max/' in src:
    img.attrs.pop('srcset',None);img.attrs.pop('sizes',None);continue
+  # A row photograph whose binding is empty has no hover image. It must never become a visible stand-in: the
+  # engine copies this src into the hover card, and the MV mark used to open as a giant orange "V" over the calendar.
   if 'w-dyn-bind-empty' in classes:
+   if img.has_attr('data-stat-hover-img'):
+    img.attrs.pop('src',None);img['alt']='';img.attrs.pop('srcset',None);continue
    img['src']='/max/mv-orange.svg';img['alt']='';img.attrs.pop('srcset',None);continue
   if 'signature' in src.lower():img['src']='/max/signature-orange.svg';img['alt']='Max Verstappen signature'
   elif 'flag-UK' in src and 'hero' in str(img.parent.get('class')):img['src']='/max/netherlands.svg';img['alt']='Netherlands'
@@ -367,6 +456,8 @@ for route in ['on-track','off-track','calendar']:
   # Bind the 2026-11-25 Max snapshot (through Round 21 Las Vegas GP) to the reference hooks.
   current={r['round']:r for r in results(2026)}
   qualifying={r['round']:r['QualifyingResults'][0] for r in json.loads((ROOT/'content/qualifying-2026.json').read_text())['MRData']['RaceTable']['Races']}
+  # Rounds with a result in the snapshot move from the schedule list to the results table (Round 21 Las Vegas GP).
+  promote_completed_rounds(view,current)
   header=view.select_one('.is-on-t-calendar')
   if header:
    nums=header.select('.text-on-t-stat-label-major')
@@ -411,16 +502,8 @@ for route in ['on-track','off-track','calendar']:
    race=current.get(rnd_val)
    res=race['Results'][0] if race else {}
    qual=qualifying.get(rnd_val,{})
-   # Promote completed Round 21 Las Vegas GP from upcoming to completed results.
+   # Completed rounds sit in the results table (promote_completed_rounds) and show their result and fastest lap.
    is_prev='is-previous' in (row.get('class') or [])
-   if rnd_val=='21' and race:
-    is_prev=True
-    cls=list(row.get('class') or [])
-    if 'is-schedule' in cls:cls.remove('is-schedule')
-    if 'is-previous' not in cls:cls.append('is-previous')
-    row['class']=cls
-    cells=row.select('.f1-highlight-grid-item')
-    if len(cells)>=3:text(cells[2],'22 Nov 26')
    pos=row.select_one('[data-text-format="position"]')
    if pos:text(pos,ordinal(res['position']) if res else '—')
    for el in row.select('[data-cal-list]'):
@@ -447,6 +530,23 @@ for route in ['on-track','off-track','calendar']:
      if unit:
       if 'w-condition-invisible' not in (unit.get('class') or []):unit['class']=unit.get('class',[])+['w-condition-invisible']
       text(unit,'')
+  # Hover card photographs. Every completed 2026 round offers its own race photograph; the card opens on the first
+  # round until a row is hovered. A round without a photograph, and the cancelled Saudi Arabian GP, keep an empty one.
+  season=calendar_2026_photos()
+  season_area=next((el.parent for el in view.select('.f1-highlight-collection-w[data-mouse-area="highlights"] > .f1-highlight-collection')),None)
+  if season_area:
+   for row in season_area.select('[data-cal-item][data-stat-item]'):
+    rnd=row.select_one('[data-text-format="round"]');rnd_val=rnd.get_text(strip=True) if rnd else ''
+    cid_el=row.select_one('[data-cal-list="circuit-id"]');cid=cid_el.get_text(strip=True).lower() if cid_el else ''
+    photo=season.get(int(rnd_val)) if rnd_val.isdigit() else None
+    if photo and cid!='jeddah':hover_image(row,photo['path'],f"Max Verstappen — 2026 {photo['raceName']}")
+    else:hover_image(row)
+   first=season.get(1) or next(iter(season.values()),None)
+   card=season_area.select_one('[data-mouse-track] img.is-highlight-mouse')
+   if card and first:
+    card['src']=first['path'];card['alt']=f"Max Verstappen — 2026 {first['raceName']}";card.attrs.pop('srcset',None);card.attrs.pop('sizes',None)
+   for row in view.select('[data-cal-item]'):
+    if season_area not in row.parents:hover_image(row)
   for el in view.select('h2'):
    if 'schedule' in el.get_text():text(el,'Explore the 2026 Formula 1 calendar and Max’s archived season results.')
   for el in view.select('[data-cal-target="standing"]'):text(el,ordinal(standing_2026['position']))
@@ -459,6 +559,7 @@ for route in ['on-track','off-track','calendar']:
    nums=trigger.select('.text-on-t-stat-label-major.flex')
    if nums:text(nums[-1],sum(int(r['Results'][0]['position'])<=3 for r in results(year)))
    listing=item.select_one('.f1-highlight-list');rowtemplate=copy.deepcopy(listing.select_one('[data-stat-item-dd]'));listing.clear()
+   hover_image(rowtemplate)   # archive rows have no hover photograph
    for r in results(year):
     row=copy.deepcopy(rowtemplate);res=r['Results'][0];cells=row.select('.f1-highlight-grid-item')
     country=r['Circuit']['Location']['country']
@@ -473,6 +574,12 @@ for route in ['on-track','off-track','calendar']:
     for trophy in row.select('.f1-highlight-trophy-w'):trophy.decompose()
     listing.append(row)
    host.append(item)
+  # The 2015–2025 archive has no hover card on the reference site either: drop the hover hook and empty the duplicate
+  # photographs, so the card belongs to the 2026 rounds and the On Track highlights alone.
+  history=next((el.parent for el in view.select('.f1-highlight-collection-w[data-mouse-area="highlights"] > .calendar-dropdown-list')),None)
+  if history:
+   history.attrs.pop('data-mouse-area',None)
+   for row in history.select('[data-stat-item-dd]'):hover_image(row)
  render(route,view,source)
 
 # The source Partnerships URL currently serves its 404 page. Adapt its Off Track
@@ -505,7 +612,7 @@ render('partnerships',view,source)
 view=fragment('<div data-taxi-view data-page="partnerships" class="taxi-w mv-archive-page" data-nav-theme-target="light"><section class="s"><div class="c"><a class="mv-archive-return" href="/" aria-label="返回主页 / Back to home">← HOME / 返回主页</a><h1 class="text-impact-lg-mona">Helmet<br><strong>Archive</strong></h1></div></section></div>').div
 view.append(copy.deepcopy(home.select_one('.home-helmets')));view.append(copy.deepcopy(home.select_one('.is-footer')));render('helmets',view)
 
-for route,title,body in [('legal/privacy-policy','Privacy','<p>This independent fan study has no account system, checkout or newsletter subscription. It serves local fonts and media. External links open services with their own privacy policies.</p><p>本网站为独立车迷练习，没有账户、结账或邮件订阅系统。外部网站适用其各自的隐私政策。</p>'),('legal/terms-conditions','About & Credits','<p>MV33 is an unofficial, non-commercial Max Verstappen frontend study. It is not affiliated with Max Verstappen, Red Bull Racing or Formula 1.</p><p>Interface structure and animation reference: Lando Norris / OFF+BRAND. Photography: the credited F1, Verstappen and Red Bull sources. Helmet edition model: Maubian, CC BY 4.0, with reconstructed UVs and livery.</p><p><a href="/assets.html">Explore the full asset library and source credits ↗</a></p>')]:
+for route,title,body in [('legal/privacy-policy','Privacy','<p>This independent fan study has no account system, checkout or newsletter subscription. It serves local fonts and media. External links open services with their own privacy policies.</p><p>本网站为独立车迷练习，没有账户、结账或邮件订阅系统。外部网站适用其各自的隐私政策。</p>'),('legal/terms-conditions','About & Credits','<p>MV33 is an unofficial, non-commercial Max Verstappen frontend study. It is not affiliated with Max Verstappen, Red Bull Racing or Formula 1.</p><p>Interface structure and animation reference: Lando Norris / OFF+BRAND. Photography: the credited F1, Verstappen and Red Bull sources. Helmet model “<a href="https://skfb.ly/pEDBZ" target="_blank" rel="noopener noreferrer">Helmet Redbull - Max Verstappen</a>” by Maubian / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>: the standalone edition pages (/helmets/season-2023/, /helmets/zandvoort-2024/) use the author’s mesh with UVs and liveries reconstructed from the credited photographs. The homepage hero and the scroll scenes (On Track, 404) show OFF+BRAND reference geometry (the reference site’s helmet-21.glb) with Max’s 2023 livery reconstructed from the credited photographs into its UVs; it is an approximation, not an official scan.</p><p><a href="/assets.html">Explore the full asset library and source credits ↗</a></p>')]:
  source=BeautifulSoup((ROOT/'reference/pages/legal-terms-conditions.html').read_text(),'html.parser');view=copy.deepcopy(source.select_one('[data-taxi-view]'));section=view.select_one('section');section.clear();section.append(fragment(f'<div class="c"><div class="legal-rich-text w-richtext"><h1>{title}</h1>{body}</div></div>'));view.select_one('.is-footer').replace_with(copy.deepcopy(home.select_one('.is-footer')));render(route,view,source)
 (ROOT/'reference/pages/resources.json').write_text(json.dumps(sources,indent=2))
 

@@ -478,10 +478,43 @@ engine=engine.replace('Q.uniforms.uHelmetHover=this.uniforms.uHelmetHover,','Q.u
 engine=engine.replace('uniform float uHelmetHover;','uniform float uHelmetHover;\n uniform float uPointerTrail;')
 engine=engine.replace('float cursorEffect = step(0.1, textureCursorEffect.r);','float cursorEdge = max(fwidth(textureCursorEffect.r), 0.01); float cursorEffect = smoothstep(0.1 - cursorEdge, 0.1 + cursorEdge, textureCursorEffect.r) * uPointerTrail;')
 engine=engine.replace('if(this.headDefault.update(this.helmetRevealValue,this.scrollProgress),','if(this.renderPlane.mesh.material.uniforms.uPointerTrail.value=this.headDefault.uniforms.uPointerTrail.value=(window.innerWidth>991||document.querySelector("[data-home-swipe-toggle]")?.getAttribute("aria-pressed")==="true")?1:0,this.headDefault.update(this.helmetRevealValue,this.scrollProgress),')
-engine=engine.replace('normalMap:this.gl.assets.textures.head.normal,roughnessMap:this.gl.assets.textures.head.roughness,metalnessMap:this.gl.assets.textures.head.roughness','normalMap:this.gl.assets.textures.head.normal,normalScale:new kA(0.3,0.3),roughness:0.8,metalness:0')
+def patch_engine(source,old,new,label):
+    """Exact-string engine patch that fails loudly when the retained reference no longer contains its anchor."""
+    count=source.count(old)
+    if count!=1:raise SystemExit(f'engine patch "{label}" matched {count} times: reference/lando-engine.js changed')
+    return source.replace(old,new)
+# The head material takes the offline maps as they are (scripts/build_head_maps.py): the normals carry the face
+# relief, so they are used at full strength as on the reference site, and the colour is de-lit, so the engine lights it.
+# roughness.webp is matte (1.0) everywhere except the eyeballs (0.094), which gives the eyes their catchlight only.
+engine=patch_engine(engine,'normalMap:this.gl.assets.textures.head.normal,roughnessMap:this.gl.assets.textures.head.roughness,metalnessMap:this.gl.assets.textures.head.roughness',
+    'normalMap:this.gl.assets.textures.head.normal,normalScale:new kA(1,1),roughnessMap:this.gl.assets.textures.head.roughness,roughness:1,metalness:0','head material')
+# The neutral-white studio HDRI (scripts/build_neutral_hdri.py) lights every scene: the reference one carries a +18% magenta cast.
+neutral_hdri='max/hdri/studio_small_08_1k--neutral.hdr'
+if not (PUBLIC/neutral_hdri).is_file() or (PUBLIC/neutral_hdri).stat().st_size==0:
+    raise SystemExit(f'{neutral_hdri} is missing: run npm run hdri:neutral')
+engine=patch_engine(engine,'vQ+"/hdri/studio_small_08_1k--light.hdr"',f'"/{neutral_hdri}"','neutral studio HDRI')
+# The homepage hero has a studio of its own (scripts/build_neutral_hdri.py): the same soft boxes with the walls and the
+# floor flagged dark, so the white shell is modelled by light instead of flat. It rides in the engine's faded slot, the one
+# map the engine loads and MV33 never used: no request is added. The scroll scenes and the helmet pages keep the neutral map.
+studio_hdri='max/hdri/studio_small_08_1k--studio.hdr'
+if not (PUBLIC/studio_hdri).is_file() or (PUBLIC/studio_hdri).stat().st_size==0:
+    raise SystemExit(f'{studio_hdri} is missing: run npm run hdri:neutral')
+engine=patch_engine(engine,'vQ+"/hdri/studio_small_08_1k--faded.hdr"',f'"/{studio_hdri}"','homepage studio HDRI')
+engine=patch_engine(engine,'this.hdri.faded=Q,this.hdri.faded.mapping=$I','this.hdri.faded=Q,this.hdri.studio=Q,this.hdri.faded.mapping=$I','homepage studio HDRI slot')
+# The head textures live in a content-hashed directory named in the bridge; every file the engine asks for must be there.
+head_dir=re.search(r"const H='(/max/head-webp-[0-9a-f]{10}/)';",(PUBLIC/'texture-bridge.js').read_text())
+if not head_dir or any(not (PUBLIC/(head_dir.group(1)+name).lstrip('/')).is_file() for name in ('diffuse.webp','alpha.webp','depth.webp','normal.webp','roughness.webp','shadow-softer-edit.webp')):
+    raise SystemExit('head textures are missing: run .venv-maps/bin/python -I scripts/build_head_maps.py')
+# Homepage shell PBR channels and the cropped visor banner come from scripts/build_home_shell_pbr.py.
+for shell_asset in ('source-fit/season-2023-home-metallic.webp','source-fit/season-2023-home-roughness.webp','season-2023-visor-banner.webp'):
+    if not (PUBLIC/'max/materials'/shell_asset).is_file():
+        raise SystemExit(f'{shell_asset} is missing: run .venv-maps/bin/python -I scripts/build_home_shell_pbr.py')
 # Bound full-screen buffers while keeping texture and DOM/SVG source detail.
-engine=engine.replace('this.width>768?Math.min(window.devicePixelRatio,1.25):Math.min(window.devicePixelRatio,2)',
-    'Math.min(window.devicePixelRatio,this.width>768?1.5:2,Math.sqrt(3000000/(this.width*this.height)))')
+# Retina desktops keep a 5.5 MP first screen (1440x900 at DPR 2); the head and the helmet are no longer downsampled to 1.5x.
+engine=patch_engine(engine,'this.pixelRatio=this.width>768?Math.min(window.devicePixelRatio,1.25):Math.min(window.devicePixelRatio,2),window.addEventListener',
+    'this.pixelRatio=Math.min(window.devicePixelRatio,2,Math.sqrt(5500000/(this.width*this.height))),window.addEventListener','pixel ratio on boot')
+engine=patch_engine(engine,'this.pixelRatio=this.width>768?Math.min(window.devicePixelRatio,1.25):Math.min(window.devicePixelRatio,2),this.trigger("resize")',
+    'this.pixelRatio=Math.min(window.devicePixelRatio,2,Math.sqrt(5500000/(this.width*this.height))),this.trigger("resize")','pixel ratio on resize')
 # GSAP can tick at 120Hz. Render at 60Hz during interaction, 30Hz while idle,
 # and never submit WebGL work for a hidden document. Use the actual frame delta.
 engine=engine.replace('update(){if(this.isLoaded){if(this.renderer.update()',
@@ -497,14 +530,90 @@ engine=engine.replace('case oB.NOT_FOUND:dL();break;',
                       'case oB.CALENDAR:TA.getAll().forEach(K=>{if(K.trigger?.matches?.(\'[data-cal-item],[data-gl="tracks"],[data-stat-list],[data-countdown-wrap]\'))K.kill()});break;case oB.NOT_FOUND:dL();break;')
 engine=engine.replace('if(B.getAttribute("href")===A)B.classList.add("w--current")',
                       'if((B.getAttribute("href")||"").replace(/\\/+$/,"")===(A||"").replace(/\\/+$/,"")&&(B.getAttribute("href")||"").startsWith("/"))B.classList.add("w--current")')
-# Use reference proportions by default; keep the Maubian model as a comparison.
-source_model='/models/source-fit-season-2023.glb?v='+hashlib.sha256((PUBLIC/'gl/models/source-fit-season-2023.glb').read_bytes()).hexdigest()[:12]
+# Hover card guard in T$(): the per-list card of the Calendar and On Track highlight rows shows the hovered row's
+# hidden photograph. A row with an empty one (Webflow's w-dyn-bind-empty) or an SVG stand-in must not open it, and the
+# pointer loop must not reopen it while such a row is under the pointer. Lists without row photographs (the schedule's
+# circuit visualiser) keep the reference behaviour.
+engine=patch_engine(engine,'function T$(){let A=document.querySelectorAll("[data-stat-list]")',
+    'function T$(){let mvHoverSrc=img=>img?(img.getAttribute("src")||"").trim():"",mvHoverImage=img=>{let s=mvHoverSrc(img);return!!s&&!/\\.svg$/i.test(s)};let A=document.querySelectorAll("[data-stat-list]")',
+    'hover card helpers')
+engine=patch_engine(engine,'if(Y&&!Z.isHovered)Z.isHovered=!0,Z.tl.timeScale(1).play();else if(!Y&&Z.isHovered)Z.isHovered=!1,Z.tl.timeScale(2).reverse();',
+    'if(Y&&!Z.isHovered&&!Z.isEmpty)Z.isHovered=!0,Z.tl.timeScale(1).play();else if(!Y&&Z.isHovered)Z.isHovered=!1,Z.isEmpty=!1,Z.tl.timeScale(2).reverse();else if(!Y)Z.isEmpty=!1;',
+    'hover card pointer loop')
+engine=patch_engine(engine,'let Y=Z.querySelector("img");m.set(Z,{',
+    'let Y=Z.querySelector("img"),mvPhotoList=!!H.querySelector("[data-stat-hover-img]");m.set(Z,{',
+    'hover card list type')
+engine=patch_engine(engine,'U.observe(H),E.set(H,{hoverObject:Z,tl:W,isHovered:!1}),',
+    'U.observe(H),E.set(H,{hoverObject:Z,tl:W,isHovered:!1,isEmpty:!1}),',
+    'hover card state')
+engine=patch_engine(engine,'if(X&&Y)D.addEventListener("mouseover",()=>{let F=X.getAttribute("src");if(F)Y.src=F})})',
+    'if(X&&Y)D.addEventListener("mouseover",()=>{let F=X.classList.contains("w-dyn-bind-empty")?"":mvHoverSrc(X),st=E.get(H);'
+    'if(F&&mvHoverImage(X)){if(mvHoverSrc(Y)!==F)Y.src=F;if(st)st.isEmpty=!1,st.isHovered&&st.tl.timeScale(1).play()}'
+    'else if(st)st.isEmpty=!0,st.tl.timeScale(2).reverse()})})',
+    'hover card row image')
+engine=patch_engine(engine,'H.addEventListener("mouseenter",()=>{let D=E.get(H);D.isHovered=!0,D.tl.play()})',
+    'H.addEventListener("mouseenter",()=>{let D=E.get(H);D.isHovered=!0,(!mvPhotoList||mvHoverImage(Y))&&D.tl.play()})',
+    'hover card enter')
+# ---- Homepage realism, phase 1 (docs/MV33首页真实感二期深度升级执行文档.md) ----
+# WS-A1: the bundled three.js classes the materials need. The homepage GLB only declares pbrMetallicRoughness, so
+# GLTFLoader hands out MeshStandardMaterial and every clearcoat / iridescence / specular setting stayed inactive.
+engine=patch_engine(engine,'if(eR.isWebGL2Available())bI=new RQ({canvas:"canvas.gl"});',
+    "window.MV33_THREE={MeshPhysicalMaterial:bE,MeshStandardMaterial:Y0,HalfFloatType:vB,UnsignedByteType:L0,LinearFilter:q0,LinearMipmapLinearFilter:rE,"
+    "supportsHalfFloatRT(renderer){const gl=renderer?.getContext?.();return Boolean(gl&&renderer.capabilities?.isWebGL2&&"
+    "(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')));}};"
+    'if(eR.isWebGL2Available())bI=new RQ({canvas:"canvas.gl"});','three.js symbol export')
+# WS-A5: the head colour maps take trilinear + anisotropic samples instead of nearest (no stair-steps on stubble and
+# collar). Every other texture (4K shell normal, visor roughness) takes mipmaps + linear, as the reference's compressed ones do.
+engine=patch_engine(engine,'this.textures.head.diffuse.minFilter=K0,this.textures.head.diffuse.magFilter=K0,this.textures.head.shadow.softerEdit.minFilter=K0,this.textures.head.shadow.softerEdit.magFilter=K0,',
+    'this.textures.head.diffuse.minFilter=rE,this.textures.head.diffuse.magFilter=q0,this.textures.head.shadow.softerEdit.minFilter=rE,this.textures.head.shadow.softerEdit.magFilter=q0,'
+    'this.textures.head.diffuse.anisotropy=Math.min(8,this.gl.renderer.instance.capabilities.getMaxAnisotropy()),'
+    'this.textures.head.shadow.softerEdit.anisotropy=this.textures.head.diffuse.anisotropy,','head colour map filtering')
+engine=patch_engine(engine,'this.textures[A][Q].minFilter=K0,this.textures[A][Q].magFilter=K0,',
+    'this.textures[A][Q].minFilter=rE,this.textures[A][Q].magFilter=q0,','other texture filtering')
+# The head scene renders into a half-float, 2x multisampled target: values above 1.0 and skin gradients are neither clipped nor quantised to 8-bit linear.
+engine=patch_engine(engine,'this.defaultRenderTarget=new XB(this.gl.sizes.width*this.gl.sizes.pixelRatio,this.gl.sizes.height*this.gl.sizes.pixelRatio,{samples:1})',
+    'this.defaultRenderTarget=new XB(this.gl.sizes.width*this.gl.sizes.pixelRatio,this.gl.sizes.height*this.gl.sizes.pixelRatio,'
+    '{samples:2,type:window.MV33_THREE?.supportsHalfFloatRT?.(this.gl.renderer.instance)?vB:L0})','head scene render target')
+# The reference encoded the paper colours twice: THREE.ColorManagement already stores them linear, and the compositor
+# converts to sRGB once more, which lifted #f4f6fa to #fafbfd. Linear values give the WebGL paper the exact CSS colour.
+for color_name in ('COLOR_OUTLINE','COLOR_FOREGROUND','COLOR_BACKGROUND','COLOR_CURSOR_FOREGROUND','COLOR_CURSOR_BACKGROUND','COLOR_CURSOR_OUTLINE','COLOR_FILTER'):
+    engine=patch_engine(engine,f'{color_name}:new YA(new pA(window.landoGL.params.headScene.{color_name}).convertLinearToSRGB())',
+        f'{color_name}:new YA(new pA(window.landoGL.params.headScene.{color_name}))',f'head scene colour {color_name}')
+engine=patch_engine(engine,'new pA(Q.dataset.glHover).convertLinearToSRGB()','new pA(Q.dataset.glHover)','hover colour')
+# The eye-only roughness map (scripts/build_head_maps.py) is loaded and bound; a soft shoulder keeps cheek highlights below clipping.
+engine=patch_engine(engine,'this.promises.push(this.customTextureLoader(window.landoGL.assets.textures.head.normal,(Q)=>{this.textures.head.normal=Q})),',
+    'this.promises.push(this.customTextureLoader(window.landoGL.assets.textures.head.normal,(Q)=>{this.textures.head.normal=Q})),'
+    'this.promises.push(this.activeTextureLoader(window.landoGL.assets.textures.head.roughness,(Q)=>{this.textures.head.roughness=Q})),','head roughness map loader')
+head_shoulder='''float mvMaxC = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+if (mvMaxC > 0.85) {
+  float mvKnee = 0.85 + (1.0 - 0.85) * tanh((mvMaxC - 0.85) / 0.45);
+  outgoingLight *= mvKnee / mvMaxC;
+}
+#include <opaque_fragment>'''
+engine=patch_engine(engine,'`)},this.instance=new OQ(this.geometry,this.material)}',
+    '`).replace("#include <opaque_fragment>",`'+head_shoulder+'`)},this.instance=new OQ(this.geometry,this.material)}','head highlight shoulder')
+# The homepage and the scroll scenes (On Track, 404) all open the reconstructed 2023 shell, helmet-21.glb of the reference
+# site with Max's 2023 livery baked into its UVs (scripts/bake_source_fit_helmet.py): one model, so a navigation from one
+# scene to the next has no model to swap and no flicker. ?helmet=artist opens the earlier artist's mesh for comparison,
+# and the homepage opened from such a page keeps that choice when the navigation brings it back (mv33HelmetBootParam,
+# read by scripts/helmet-scene.js). A scene that meets another model fetches it once per session (mv33HelmetModel).
+def model_url(name):
+    return '/models/'+name+'?v='+hashlib.sha256((PUBLIC/'gl/models'/name).read_bytes()).hexdigest()[:12]
 artist_name='season-2023-clean.glb'
-artist_model='/models/'+artist_name+'?v='+hashlib.sha256((PUBLIC/'gl/models'/artist_name).read_bytes()).hexdigest()[:12]
-engine=engine.replace('vQ+"/models/helmet-21.glb"','(new URLSearchParams(location.search).get("helmet")==="artist"?vQ+"'+artist_model+'":vQ+"'+source_model+'")')
+artist_model=model_url(artist_name)
+source_model=model_url('source-fit-season-2023.glb')
+engine=patch_engine(engine,'vQ+"/models/helmet-21.glb"',
+    '((window.mv33HelmetBootParam=new URLSearchParams(location.search).get("helmet"))==="artist"?vQ+"'+artist_model+'":vQ+"'+source_model+'")','homepage helmet model')
 engine=engine.replace('this.helmet=new F9({scene:this.defaultScene,camera:this.camera}),document.addEventListener', 'this.helmet=new F9({scene:this.defaultScene,camera:this.camera}),window.mv33HeadScene=this,document.addEventListener')
 start=engine.index('class F9{');end=engine.index('var a5=',start)
-engine=engine[:start]+(ROOT/'scripts/helmet-scene.js').read_text()+engine[end:]
+helmet_scene=(ROOT/'scripts/helmet-scene.js').read_text()
+for token,url in (('__REFERENCE_MODEL__','/gl'+source_model),('__ARTIST_MODEL__','/gl'+artist_model)):
+    if helmet_scene.count(token)!=1:raise SystemExit(f'scripts/helmet-scene.js must name {token} once')
+    helmet_scene=helmet_scene.replace(token,url)
+engine=engine[:start]+helmet_scene+engine[end:]
+# The visor strip is the cropped 70 KB banner; nothing may load the 3 MB photograph again.
+if 'helmet-2023-front-hq.jpg' in engine:
+    raise SystemExit('engine.js still loads the 3 MB photograph for the visor banner')
 # Later scroll scenes (On Track y9 and 404 x9) use Max's authored PBR helmet & visor materials.
 for variant in ['Lime','Dark','Grid','Disco','Google']:
     engine=engine.replace('this.gl.assets.textures.helmet.diffuse'+variant,

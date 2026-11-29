@@ -1,0 +1,134 @@
+[
+  {
+    "id": "cand-1-f1-2025-front-rgba",
+    "rank": 1,
+    "recommended": true,
+    "file": "f1-2025-front-rgba.png",
+    "label": "2025 Official F1 Front Studio Cutout (24-bit RGBA)",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "suit": "2025 Oracle Red Bull Racing (Castore / TAG Heuer / Rauch / Gate.io / Honda)",
+    "notes": "Primary pick: native 24-bit RGBA studio cutout (zero AI halo), dead-front (roll 0.00 deg, yaw sym 0.990), lighting closely matches landonorris.com reference (L/R lum 0.730 vs Lando 0.752, L/R sat 1.187 vs Lando 1.262), crisp focus, serious closed-mouth gaze.",
+    "cropBox": [
+      420,
+      0,
+      1180,
+      1060
+    ],
+    "mode": "RGBA",
+    "size": [
+      1608,
+      3840
+    ],
+    "bytes": 4460657,
+    "sha256": "cc09d68311c2b0d2b3a86bbb4fe19ef0f6c800e96385a62522a93018d61bf6e4",
+    "metrics": {
+      "nativeFaceWidthPx": 311.4,
+      "rollDeg": -0.0,
+      "yawSymmetry": 0.99,
+      "leftRightLumRatio": 0.73,
+      "topBottomLumRatio": 1.121,
+      "leftRightSatRatio": 1.187,
+      "laplacianSharpness": 589.9
+    }
+  },
+  {
+    "id": "cand-1b-f1-2025-legacy",
+    "rank": 2,
+    "recommended": false,
+    "file": "f1-2025-legacy.png",
+    "label": "2025 Official F1 Square Portrait (1920x1920, +15% larger face)",
+    "url": "https://media.formula1.com/image/upload/content/dam/fom-website/drivers/2025Drivers/verstappen.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "suit": "2025 Oracle Red Bull Racing",
+    "notes": "Same 2025 studio session as cand-1 but 15% larger native face width (358 px vs 311 px) and slightly sharper; solid blue backdrop requires DAViD/BiRefNet matting.",
+    "cropBox": [
+      580,
+      40,
+      1340,
+      1060
+    ],
+    "mode": "P",
+    "size": [
+      1920,
+      1920
+    ],
+    "bytes": 974152,
+    "sha256": "75acf22217fb9aeb59267096e3bb3865661d692d11d88f025cd02065189757e5",
+    "metrics": {
+      "nativeFaceWidthPx": 358.2,
+      "rollDeg": 0.57,
+      "yawSymmetry": 1.018,
+      "leftRightLumRatio": 0.729,
+      "topBottomLumRatio": 1.117,
+      "leftRightSatRatio": 1.176,
+      "laplacianSharpness": 702.4
+    }
+  },
+  {
+    "id": "cand-2-f1-2026-front-rgba",
+    "rank": 3,
+    "recommended": false,
+    "file": "f1-2026-front-rgba.png",
+    "label": "2026 Official F1 Front Studio Cutout (24-bit RGBA, Ford Racing Suit)",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2026/redbullracing/maxver01/2026redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "suit": "2026 Oracle Red Bull Ford Racing (4-star championship suit)",
+    "notes": "Latest 2026 Ford Racing suit + native 24-bit RGBA cutout. Caveat: strong viewer-left key light (L/R lum 2.030 — aligns with Three.js left PointLight WITHOUT X-mirroring!) and softer skin sharpness (239 vs 590).",
+    "cropBox": [
+      420,
+      0,
+      1180,
+      1060
+    ],
+    "mode": "RGBA",
+    "size": [
+      1608,
+      3840
+    ],
+    "bytes": 4205547,
+    "sha256": "4e4d78cbd9adc444d7645ad435d9c58776704fb3f80c00f849a5dde8d09431f9",
+    "metrics": {
+      "nativeFaceWidthPx": 320.4,
+      "rollDeg": -0.91,
+      "yawSymmetry": 1.102,
+      "leftRightLumRatio": 2.03,
+      "topBottomLumRatio": 1.132,
+      "leftRightSatRatio": 0.72,
+      "laplacianSharpness": 238.8
+    }
+  },
+  {
+    "id": "cand-3-f1-2023-legacy",
+    "rank": 4,
+    "recommended": false,
+    "file": "f1-2023-legacy.png",
+    "label": "2023 Official F1 Square Portrait (Most Even Bilateral Lighting)",
+    "url": "https://media.formula1.com/image/upload/content/dam/fom-website/drivers/2023Drivers/verstappen.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "suit": "2023 Oracle Red Bull Racing (Bybit / Honda)",
+    "notes": "Most even bilateral studio lighting (L/R lum 0.893, L/R sat 1.069); requires ~4 deg clockwise roll straightening and matting; older 2023 suit.",
+    "cropBox": [
+      580,
+      40,
+      1340,
+      1060
+    ],
+    "mode": "P",
+    "size": [
+      1920,
+      1920
+    ],
+    "bytes": 981200,
+    "sha256": "b952db01056b2bf392cafa0d2c8427b7dd4fe57e4b7a11dcf729f35a46920cc8",
+    "metrics": {
+      "nativeFaceWidthPx": 337.1,
+      "rollDeg": -4.05,
+      "yawSymmetry": 0.955,
+      "leftRightLumRatio": 0.893,
+      "topBottomLumRatio": 1.067,
+      "leftRightSatRatio": 1.069,
+      "laplacianSharpness": 495.6
+    }
+  }
+]

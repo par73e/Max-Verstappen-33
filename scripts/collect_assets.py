@@ -18,7 +18,7 @@ PUBLIC.mkdir(exist_ok=True)
 REF.mkdir(exist_ok=True)
 previous_records = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else []
 previous_assets = json.loads((ROOT/'max-assets.json').read_text()) if (ROOT/'max-assets.json').exists() else {}
-records = [r for r in previous_records if r.get('role') in ['max-helmet-archive', 'max-signature']]
+records = [r for r in previous_records if r.get('role') in ['max-helmet-archive', 'max-signature'] or str(r.get('role', '')).startswith('max-portrait-head-')]
 
 def fetch(url, path, source=None, role='reference'):
     path = Path(path)

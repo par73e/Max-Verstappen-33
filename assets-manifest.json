@@ -3786,11 +3786,11 @@
     "source": "https://lando.itsoffbrand.io/gl/models/helmet-21.glb",
     "author": "Lando Norris / OFF+BRAND reference",
     "role": "local-component-comparison",
-    "bytes": 4140428,
-    "sha256": "d39077571602ba700f3b4148c03c936161d09f7b90644ce6f60ff5e1207be0f7",
+    "bytes": 648732,
+    "sha256": "6506f68e16033ff6e7be3602d4a5a5dc46b13c8fcb2cb8e556b9979fb42d98ea",
     "status": "derived",
     "modifications": "Preserved reference geometry and UVs; reconstructed Max 2023 photographic shell and visor print; source normal maps. Local comparison, not an official Max helmet model.",
-    "runtime_use": "homepage only with ?helmet=source"
+    "runtime_use": "homepage hero only with ?helmet=bell2023; On Track and 404 scroll helmets"
   },
   {
     "path": "public/max/portrait-studio-source.jpg",
@@ -3933,8 +3933,8 @@
     "path": "public/gl/models/season-2023-clean.glb",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-web-asset",
-    "bytes": 3728112,
-    "sha256": "740c734a18272eed8bbbedf30e695997d06724562db5a10bf2d63c3c8ae0188c",
+    "bytes": 3693768,
+    "sha256": "1ab627dad0f93539b4631263066ed5c8fc93728c9c2e44b241b444623ea6f357",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -3942,8 +3942,8 @@
     "path": "public/max/materials/season-2023-helmet-clean.png",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-web-asset",
-    "bytes": 2299654,
-    "sha256": "2e03323440491a67a4102b1d86722aadd3a8f7b97c036d00e657ff75e8e5cc06",
+    "bytes": 2265312,
+    "sha256": "a6742281455d5e235a745269bc73253a1625c414c76d209574cb6c0012f3f470",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -3960,8 +3960,8 @@
     "path": "assets/derived/helmet-artwork/front-flat.svg",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-color-artwork",
-    "bytes": 849879,
-    "sha256": "cf0e0eeaa6ed791a7f080669824ef81844f733d2046144553aee032c76dd2cd5",
+    "bytes": 477556,
+    "sha256": "7fefbc67eb80f338c639d3988b6a84c453b9b4d7a061beb8bd298e098f9c7119",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -3969,8 +3969,8 @@
     "path": "assets/derived/helmet-artwork/front-flat.png",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-color-artwork",
-    "bytes": 643005,
-    "sha256": "240dd11cb1baefbcdf64caae8f08915e66698ce6d97804756b9754f4c343ba98",
+    "bytes": 441882,
+    "sha256": "99053745aa8e860e5d5db62d91a96b6f5a0e925a914df330bbba04f8d82829f0",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -3978,8 +3978,8 @@
     "path": "assets/derived/helmet-artwork/right-flat.svg",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-color-artwork",
-    "bytes": 535852,
-    "sha256": "666cdc7ea48024655e12123a58b20292f7e0f687ac3091d42755edf263126c12",
+    "bytes": 517048,
+    "sha256": "1b0d98f58d562fdcff815db640fdc51583f68320f10d9bc2fc96cd7dc4b83bca",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -3987,8 +3987,8 @@
     "path": "assets/derived/helmet-artwork/right-flat.png",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-color-artwork",
-    "bytes": 452562,
-    "sha256": "365d1f74e34d443fc61e16a5600c701e38be55a8bd9671c66eee89cdd9fc76c2",
+    "bytes": 504711,
+    "sha256": "da4f53bff2354fc5f8645c83a7ff874bcbb3f664e11c697456504b20e5a789aa",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -3996,8 +3996,8 @@
     "path": "assets/derived/helmet-artwork/left-flat.svg",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-color-artwork",
-    "bytes": 485453,
-    "sha256": "7c3c3db41335700d49a0856e016a079957b8f16dc0ad7f5cf97316c679cdd1ef",
+    "bytes": 458150,
+    "sha256": "0940460e30e615fb9a4b943e366a88b2c1b40bfc8f5a4ac6fbc16ba31da1d8b3",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -4005,8 +4005,8 @@
     "path": "assets/derived/helmet-artwork/left-flat.png",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-color-artwork",
-    "bytes": 445895,
-    "sha256": "bb16ebae3b65ccdfaaf457ed06f84e4951bcce2805f9fdb5be5972088319c396",
+    "bytes": 504225,
+    "sha256": "961f92d5c3c1ce2cc54807cff111bf3d0b4fdc2b0e79b9da26b28d25a2f840ca",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -4014,8 +4014,8 @@
     "path": "assets/derived/helmet-artwork/back-flat.svg",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-color-artwork",
-    "bytes": 409122,
-    "sha256": "f13fb7fe8068c72cc7ff439f792c77ebabf35d6d3f6bf8e9ad85b5d7b773bd73",
+    "bytes": 394142,
+    "sha256": "46888fa421f37d17a6cb777b6574fe4fd275c26da8d8ad75ce8638b3a384edc4",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -4023,8 +4023,8 @@
     "path": "assets/derived/helmet-artwork/back-flat.png",
     "source": "Local derivation; retained 2023 official product photographs and Maubian CC BY 4.0 mesh. See docs/research/navy-orange-and-clean-helmet-2026-11-10.md.",
     "role": "derived-color-artwork",
-    "bytes": 397865,
-    "sha256": "ae2becc6ea7a73e7cc19f8c824120bd5bc2f30b29c1dbd17f8b1ca71edbbbfb2",
+    "bytes": 411646,
+    "sha256": "8b5c234a7878f45f8e6327b6fb21fdb8252eddeed4bfe4c9e27d8e2cd1dfc0b3",
     "status": "derived",
     "notes": "Source geometry, original photographs and original model remain unchanged; no AI-generated sponsor text."
   },
@@ -4054,8 +4054,8 @@
     "path": "public/max/materials/season-2023-front-flat.png",
     "source": "assets/derived/helmet-artwork/front-flat.png",
     "role": "source-fit-front-emblem-projection",
-    "bytes": 643005,
-    "sha256": "240dd11cb1baefbcdf64caae8f08915e66698ce6d97804756b9754f4c343ba98",
+    "bytes": 441882,
+    "sha256": "99053745aa8e860e5d5db62d91a96b6f5a0e925a914df330bbba04f8d82829f0",
     "status": "local-copy",
     "dimensions": "2250x3000",
     "note": "Source-derived flat colour separation from 2023 Red Bull Shop front product photography; not an official UV map."
@@ -4553,5 +4553,357 @@
     "bytes": 77500,
     "sha256": "1a5ba330ac2056c8fb2d3cffd5fa7f2f7f2f655173aa502fe6ad2b29a415ab20",
     "status": "downloaded"
+  },
+  {
+    "path": "public/max/head-webp-6842160732/diffuse.webp",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "role": "max-portrait-head-diffuse",
+    "bytes": 309490,
+    "sha256": "c7c202fb0c18598919c1acdc7eb1f0d332bbb490c06c5a904da40f271fd347ee",
+    "status": "derived",
+    "method": "The registered portrait itself (the cut-out as supplied, or matted from its backdrop; premultiplied resampling, 16 px colour bleed under the transparent pixels). Studio light, skin tone and skin texture kept: no de-lighting, no smoothing, no retouching."
+  },
+  {
+    "path": "public/max/head-webp-6842160732/alpha.webp",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "role": "max-portrait-head-alpha",
+    "bytes": 38190,
+    "sha256": "853d73fd71b9ea310e165364303b6b751dacee53a6642c4befd3fd1e46732055",
+    "status": "derived",
+    "method": "Opacity: the cut-out channel the photograph brings, resampled in premultiplied form. For a photograph on a backdrop: the DAViD portrait mask, corrected along its own contour by the colour edge between backdrop and subject. Nothing is drawn that is not in the photograph."
+  },
+  {
+    "path": "public/max/head-webp-6842160732/depth.webp",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "role": "max-portrait-head-depth",
+    "bytes": 42456,
+    "sha256": "2db46e3067297bdb1b815c1672dc3b61e176b8af214c624b1ceaae6f2976c44a",
+    "status": "derived",
+    "method": "Relative depth predicted by Microsoft DAViD (whole canvas plus a face close-up fused through a feathered face mask), calibrated to the depth ranges measured on the reference site head maps, sRGB-encoded for the engine displacement. A prediction, not a scan."
+  },
+  {
+    "path": "public/max/head-webp-6842160732/normal.webp",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "role": "max-portrait-head-normal",
+    "bytes": 658248,
+    "sha256": "ddecc4fe3acf77a46babbf71c7d8e0ae389711947dca44a2b310132c75b8c46b",
+    "status": "derived",
+    "method": "Surface normals predicted by Microsoft DAViD (two passes fused), X mirrored when the photograph was lit from the viewer right so the engine light agrees with the photograph, tilt at 0.50 of the prediction, plus restrained luminance micro-detail on hair, brows, lashes and stubble only (none on skin, none on the suit: nothing printed on the chest is embossed). A prediction, not a scan."
+  },
+  {
+    "path": "public/max/head-webp-6842160732/roughness.webp",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "role": "max-portrait-head-roughness",
+    "bytes": 3848,
+    "sha256": "cd1679bda7b57ee5994c105de7d8c05cdaae1fe33149562e3b780549fe35b74f",
+    "status": "derived",
+    "method": "Catchlight map: roughness 24/255 (0.094) inside the eyelid contours of the MediaPipe landmarks, inset 2 px and feathered 2 px; 1.0 everywhere else, so that skin, hair and suit stay matte and only the eyes take a highlight from the engine light."
+  },
+  {
+    "path": "public/max/head-webp-6842160732/shadow-softer-edit.webp",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "role": "max-portrait-head-shadow-softer-edit",
+    "bytes": 247630,
+    "sha256": "c6040d546424dad228040d02550cfd27da61bf7431c750ab82603e7e56ee7e97",
+    "status": "derived",
+    "method": "The diffuse with the shadow of the hovered helmet chin bar on the neck and collar: darkness growing below the jaw line, with the profile measured on the reference site head maps."
+  },
+  {
+    "path": "public/max/head-webp-6842160732/params.json",
+    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
+    "source": "https://www.formula1.com/en/drivers/max-verstappen",
+    "role": "max-portrait-head-params",
+    "bytes": 30045,
+    "sha256": "0b8c0f6c5d6329f33dd3a0b9d5a0b9e5af396816cffc9119b4672a3426d3e5c1",
+    "status": "derived",
+    "method": "Landmarks, rows, depth calibration, fusion coefficients, light direction, mirror flag, polarity checks, model and source hashes and metrics of the head texture build."
+  },
+  {
+    "path": "public/max/hdri/studio_small_08_1k--neutral.hdr",
+    "source": "public/gl/hdri/studio_small_08_1k--light.hdr",
+    "role": "neutral-studio-hdri",
+    "bytes": 383269,
+    "sha256": "51def380eb81f5bcfaed2562282c6a9d9421c7ef6d400a4e9e2b9311c712f14e",
+    "status": "derived",
+    "method": "Channel gains R 0.8792, G 1.0387, B 1.0371 applied offline by scripts/build_neutral_hdri.py to public/gl/hdri/studio_small_08_1k--light.hdr, so that each channel carries the luminance mean. Lights, soft boxes and contrast unchanged; nothing clipped."
+  },
+  {
+    "path": "public/max/hdri/studio_small_08_1k--studio.hdr",
+    "source": "public/gl/hdri/studio_small_08_1k--light.hdr",
+    "role": "home-studio-hdri",
+    "bytes": 376627,
+    "sha256": "d07b99e5010071b232b0ab76fa12f90a10cd1e28e6b5719cde7a9f8fedf66de0",
+    "status": "derived",
+    "method": "From the neutral studio by scripts/build_neutral_hdri.py: everything below a luminance of 0.95 (walls, floor) multiplied by 0.2, the floor by 0.11; soft boxes above 3.2 kept at 1.08; a Gaussian overhead strip of 4.2 added at u = 0.72, v = 0.22. Homepage hero only."
+  },
+  {
+    "path": "assets/derived/helmet-artwork/shell/front-shell.png",
+    "source": "assets/derived/helmet-artwork/front-flat.png",
+    "role": "shell-bake-view",
+    "status": "derived",
+    "bytes": 435756,
+    "sha256": "f26f6f55b3b2c0ba3f724dccd8d82df72251735ccc0c5b9d093422754e508d45",
+    "method": "The separation with the top of the visor assembly covered by the paint above it (scripts/build_shell_bake_views.py), so the brow of the baked shell carries paint, not the photographed ORACLE band."
+  },
+  {
+    "path": "assets/derived/helmet-artwork/shell/right-shell.png",
+    "source": "assets/derived/helmet-artwork/right-flat.png",
+    "role": "shell-bake-view",
+    "status": "derived",
+    "bytes": 491814,
+    "sha256": "db4ab2cbb17d11b1ab02addc807bae89ebf6b544ffd4db1ad68b1f5c7ebbd5e9",
+    "method": "The separation with the top of the visor assembly covered by the paint above it (scripts/build_shell_bake_views.py), so the brow of the baked shell carries paint, not the photographed ORACLE band."
+  },
+  {
+    "path": "assets/derived/helmet-artwork/shell/left-shell.png",
+    "source": "assets/derived/helmet-artwork/left-flat.png",
+    "role": "shell-bake-view",
+    "status": "derived",
+    "bytes": 493121,
+    "sha256": "69dd97749780c435a3f8b535752a8ef497869ec193195f4645c901446ec7cc33",
+    "method": "The separation with the top of the visor assembly covered by the paint above it (scripts/build_shell_bake_views.py), so the brow of the baked shell carries paint, not the photographed ORACLE band."
+  },
+  {
+    "path": "public/max/materials/source-fit/season-2023-home-metallic.webp",
+    "source": "public/max/materials/source-fit/season-2023-helmet.jpg, season-2023-roughness.webp, season-2023-metallic.webp and the UV triangles of public/gl/models/source-fit-season-2023.glb",
+    "role": "max-home-shell-metallic",
+    "bytes": 61372,
+    "sha256": "d23666971be71fe04f0147879b68b369cf348e7175cd15ad926bf9d6c35e16a4",
+    "status": "derived",
+    "method": "Sorted offline by scripts/build_home_shell_pbr.py: paint 8, gold of the front emblem 215, suns of the sides 14 (yellow paint), dark vents and seals 5. Lossless. Homepage shell only."
+  },
+  {
+    "path": "public/max/materials/source-fit/season-2023-home-roughness.webp",
+    "source": "public/max/materials/source-fit/season-2023-helmet.jpg, season-2023-roughness.webp, season-2023-metallic.webp and the UV triangles of public/gl/models/source-fit-season-2023.glb",
+    "role": "max-home-shell-roughness",
+    "bytes": 61362,
+    "sha256": "a2746dc432b76eed86b85003314fa890f4d674e4a7ed62b2aa89dcadaf0584b3",
+    "status": "derived",
+    "method": "Sorted offline by scripts/build_home_shell_pbr.py: paint 51, gold 38, side suns 48, dark vents and seals 162. Lossless. Homepage shell only."
+  },
+  {
+    "path": "public/max/materials/season-2023-visor-banner.webp",
+    "source": "assets/source/helmet-visor-banner/season-2023-visor-banner.webp",
+    "role": "source-fit-visor-banner",
+    "bytes": 46262,
+    "sha256": "8e08e18a0421b3a3452dd3f111c1faf217a40d9c36f2eb4aa437a2c633593cee",
+    "status": "derived",
+    "method": "Straightened offline by scripts/build_home_shell_pbr.py from the pre-cropped strip (rows 1130-1410 of the 2250x3000 product photograph): the navy band and the Mobil 1 patches fill rows 40-211, the mirrored lens around it is replaced by navy. No painted content was added."
+  },
+  {
+    "path": "public/max/calendar-2026/r01-australia.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Australie_-_Melbourne/F12026GP01AUS-HZ34118-11b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/677",
+    "role": "max-calendar-2026-hover",
+    "bytes": 41982,
+    "sha256": "722120d30dc9a17b8d373453230699b9d20685cbc19130cf95c73b1143cc5d0f",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r02-china.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_China_-_Shanghai/F12026GP02CHN_JK1325670-9b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/678",
+    "role": "max-calendar-2026-hover",
+    "bytes": 58974,
+    "sha256": "7e05f3238ba9555fe3d7dd9ea341556f67ace54d54bb46d82246debdcfd88750",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r03-japan.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Japan_-_Suzuka/SI202603290499-8b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/680",
+    "role": "max-calendar-2026-hover",
+    "bytes": 42216,
+    "sha256": "82a1f0a180a0115b391818e235e63748aaaf08f7929543da5901bac2b48219a8",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r04-miami.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Miami_-_Florida/F12026GP04MIA_JK1353096-28b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/686",
+    "role": "max-calendar-2026-hover",
+    "bytes": 65582,
+    "sha256": "d72375179010e9c326cad6b831d273a4ceb3db2c6f3c817781f9e37cced73e4d",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r05-canada.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Canada_-_Montreal/SI202605250040-4b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/689",
+    "role": "max-calendar-2026-hover",
+    "bytes": 60042,
+    "sha256": "4e76d795696888b9e43af40cc3a49abc86af0eb985e509de827a15ceca12dc02",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r06-monaco.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Monaco_-_Monte-Carlo/mv_monacogp26_sunday-17-9b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/690",
+    "role": "max-calendar-2026-hover",
+    "bytes": 43540,
+    "sha256": "1a05bb6ae6d7703a3adbdebf6ddd5378d98d7e0a234b9ca64f391a6c2770a17f",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r07-barcelona.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Spanje_-_Barcelona/SI202606140270-6b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/691",
+    "role": "max-calendar-2026-hover",
+    "bytes": 29154,
+    "sha256": "a80a3208e7b37b47c98beaaf62f54d1469928597772444812112a885e852e448",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r08-austria.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Oostenrijk_-_Red_Bull_Ring/SI202606280664-17b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/694",
+    "role": "max-calendar-2026-hover",
+    "bytes": 52230,
+    "sha256": "83b991fd987b1763b7c6be6c9f8f7d7bf039d11f3c2226e3692df0e1633d8889",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r09-britain.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Groot-Brittannie_-_Silverstone/260705_R09_GRANBRETAGNA_DP_FGO09451-16b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/695",
+    "role": "max-calendar-2026-hover",
+    "bytes": 39562,
+    "sha256": "42d58cdf60d067f890cfbb4c2f138e698263b6921ef2d3fe21855eba2dd4d573",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r10-belgium.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Belgie_-_Spa-Francorchamps/2026SPAF1-9799-8b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/696",
+    "role": "max-calendar-2026-hover",
+    "bytes": 54742,
+    "sha256": "500e5a48521ab7cd94c83d5cafb8b1e2793300e8d4f7b5e2a6a6994465c3dd43",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r11-hungary.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Hongarije_-_Hungaroring/SI202607270320-4b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/697",
+    "role": "max-calendar-2026-hover",
+    "bytes": 62420,
+    "sha256": "cbc1a7ea3d1ee5f79cb081214770ed4b26d166454607d7923baec752d69d6970",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r12-netherlands.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_Dutch_GP_-_Zandvoort/260823_R12_OLANDA_DP_FGOO3381-3b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/698",
+    "role": "max-calendar-2026-hover",
+    "bytes": 49826,
+    "sha256": "e8896abcea43b2ab3a82c75252ef6b38a9cbf5783527ee426d8e1ac8914361f4",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r13-italy.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Italie_-_Monza/SI202609060857_hires_jpeg_24bit_rgb-22b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/699",
+    "role": "max-calendar-2026-hover",
+    "bytes": 30084,
+    "sha256": "c93994f41a38fea82db295cb97d502b1dfee919133f5c570b8ce98bfde292d7f",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r14-madrid.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Spanje_-_Madrid/SI202609130747_hires_jpeg_24bit_rgb-14b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/700",
+    "role": "max-calendar-2026-hover",
+    "bytes": 37940,
+    "sha256": "ef6485ce57b18f4e794d2442246f626e40bd87e982a1d130e74fcc4d5341833b",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r15-azerbaijan.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Azerbeidzjan_-_Bakoe/SI202609260278_hires_jpeg_24bit_rgb-17b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/702",
+    "role": "max-calendar-2026-hover",
+    "bytes": 57558,
+    "sha256": "91c56d78cf7a61b84e687b8ce6cdcf120ca7b3e316b925930da57f30aff20516",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r16-malaysia.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Bahrein_in_Maleisie_-_Kuala_Lumpur/SI202610040501_hires_jpeg_24bit_rgb-19b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/704",
+    "role": "max-calendar-2026-hover",
+    "bytes": 56538,
+    "sha256": "18a57d6feb547b3a711695494be1d96bd14ab873bc27acc4202abe6f1a32d55f",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r17-singapore.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Singapore_-_Marina_Bay/SI202610110481_hires_jpeg_24bit_rgb-1b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/705",
+    "role": "max-calendar-2026-hover",
+    "bytes": 62136,
+    "sha256": "756a6767e4c1371988030d0d6349d29e4ab14a519f21bdd3b06b41a53a2f9b8d",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r18-usa.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Verenigde_Staten_-_Austin/SI202610260008_hires_jpeg_24bit_rgb-7b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/707",
+    "role": "max-calendar-2026-hover",
+    "bytes": 53552,
+    "sha256": "8334331536da27d93a8475b3eff3aefe8fe766f8799b2261562f685646baad91",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r19-mexico.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Mexico_-_Mexico-Stad/SI202611020032_hires_jpeg_24bit_rgb-20b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/708",
+    "role": "max-calendar-2026-hover",
+    "bytes": 46368,
+    "sha256": "6d903bd66be6c298d372accedd5d0089833bdb65229ef6c6fca391fd6421ff2d",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r20-brazil.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Sao_Paulo_-_Interlagos/F12026GP20BRA_HZ7742-2b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/709",
+    "role": "max-calendar-2026-hover",
+    "bytes": 63088,
+    "sha256": "5df1c12cf9a6c6e3be0510825f1bb3a1363ec47e53a47c9ea62f8a061262bb59",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
+  },
+  {
+    "path": "public/max/calendar-2026/r21-vegas.webp",
+    "url": "https://news.verstappen.com/img/2026/Formule_1_GP_Las_Vegas_-_Nevada/261122_R21_LAS_VEGAS_DP_VA2_0540-23b.jpg",
+    "source": "https://news.verstappen.com/en/gallerydetail/710",
+    "role": "max-calendar-2026-hover",
+    "bytes": 72608,
+    "sha256": "c05b07226b7aa0832c7c349026daffe7afd7f9954d81a3ec6c4f4bcda2ea3e81",
+    "status": "derived",
+    "method": "WebP 640 px wide, quality 82, from the 935x623 photograph; resized only, no retouching."
   }
 ]

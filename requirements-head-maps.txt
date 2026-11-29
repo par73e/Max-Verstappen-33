@@ -1,0 +1,8 @@
+# For scripts/build_head_maps.py only; install into its own environment, not the site's:
+#   python3.12 -m venv .venv-maps && .venv-maps/bin/python -m pip install -r requirements-head-maps.txt
+mediapipe==1.2.3
+opencv-contrib-python==5.1.0.95
+Pillow==13.0.0
+numpy==2.5.5
+# CPU inference of the Microsoft DAViD portrait model (multi-task-model-vitl16_384.onnx, downloaded by the build script).
+onnxruntime>=1.20

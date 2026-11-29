@@ -18,14 +18,18 @@ try {
  scene.add(new THREE.HemisphereLight(0xffffff,0x757866,1.4));
  const light=new THREE.DirectionalLight(0xffffff,1.2);light.position.set(-.1,.15,.2);scene.add(light);
  const fill=new THREE.DirectionalLight(0xffdec6,.6);fill.position.set(.15,0,-.1);scene.add(fill);
- const env=await new RGBELoader().loadAsync('/gl/hdri/studio_small_08_1k--light.hdr');const pmrem=new THREE.PMREMGenerator(renderer);const environment=pmrem.fromEquirectangular(env).texture;scene.environment=environment;env.dispose();pmrem.dispose();
+ // The neutral-white studio HDRI (scripts/build_neutral_hdri.py) matches the homepage: the reference one carries a magenta cast.
+ const env=await new RGBELoader().loadAsync('/max/hdri/studio_small_08_1k--neutral.hdr');const pmrem=new THREE.PMREMGenerator(renderer);const environment=pmrem.fromEquirectangular(env).texture;scene.environment=environment;env.dispose();pmrem.dispose();
  const gltf=await new GLTFLoader().loadAsync(edition.model);const model=gltf.scene,group=new THREE.Group(),wire=new THREE.Group();group.add(model,wire);scene.add(group);
  const surfaceNormal=await new THREE.TextureLoader().loadAsync('/max/materials/shell-surface-normal.png');surfaceNormal.flipY=false;
  const meshes=[];model.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ // The edition materials upgrade a shell or visor to MeshPhysicalMaterial when this class is registered.
+ window.MV33_THREE=Object.assign(window.MV33_THREE||{},{MeshPhysicalMaterial:THREE.MeshPhysicalMaterial});
  meshes.forEach(mesh=>{
   window.mv33ApplyHelmetMaterial(mesh,environment,edition.id);
   if(mesh.name==='helmet'){mesh.material.normalMap=surfaceNormal;mesh.material.normalScale.set(.55,.55);}
-  for(const key of ['map','normalMap','roughnessMap','metalnessMap'])if(mesh.material[key]){mesh.material[key].anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());mesh.material[key].needsUpdate=true;}
+  // Anisotropy on every map; a map that is still loading is marked by its own loader (marking it now drew an empty texture).
+  for(const key of ['map','normalMap','roughnessMap','metalnessMap'])if(mesh.material[key]){mesh.material[key].anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(mesh.material[key].image)mesh.material[key].needsUpdate=true;}
   const geometry=new THREE.WireframeGeometry(mesh.geometry);const lines=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:0x535b4d,transparent:true,opacity:.16}));lines.position.copy(mesh.position);lines.rotation.copy(mesh.rotation);lines.scale.copy(mesh.scale);wire.add(lines);
  });
  model.scale.set(1.0435,.9565,1);wire.scale.copy(model.scale);

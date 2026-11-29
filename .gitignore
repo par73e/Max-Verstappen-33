@@ -11,3 +11,12 @@ assets/source/max-helmet/bake-base.glb
 
 # Local decoded reference mesh; reproducible from the retained Draco original.
 assets/source/reference-helmet/
+
+# Head texture tool chain (scripts/build_head_maps.py): its own virtual environment, and the face landmark model
+# that is downloaded on first use and checked against the hash recorded in the script.
+.venv-maps/
+assets/source/face-landmarker/
+
+# Microsoft DAViD portrait geometry model for the same script (1.38 GB): downloaded on first use to its own empty
+# directory and checked against the hashes recorded in the script.
+assets/source/david-models/

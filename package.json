@@ -5,6 +5,10 @@
   "scripts": {
     "start": "python3 -m http.server 4173 --bind 127.0.0.1 --directory public",
     "build": ".venv/bin/python scripts/build.py && .venv/bin/python scripts/build_helmet_pages.py && .venv/bin/python scripts/build_gallery.py && .venv/bin/python scripts/build_pages.py",
-    "check": "node --check public/engine.js && node --check public/texture-bridge.js && node --check public/mv33.js && node --check public/helmet-page.js && node --check public/intro.js && node --check public/helmet-materials.js && node --check public/render-budget.js && node --check public/page-transition.js && .venv/bin/python scripts/check_pages.py"
+    "head:maps": ".venv-maps/bin/python -I scripts/build_head_maps.py --strict",
+    "shell:pbr": ".venv-maps/bin/python -I scripts/build_home_shell_pbr.py",
+    "hdri:neutral": ".venv-maps/bin/python -I scripts/build_neutral_hdri.py",
+    "artwork:shell-views": ".venv-maps/bin/python -I scripts/build_shell_bake_views.py",
+    "check": "node --check public/engine.js && node --check public/texture-bridge.js && node --check public/mv33.js && node --check public/helmet-page.js && node --check public/intro.js && node --check public/helmet-materials.js && node --check public/render-budget.js && node --check public/page-transition.js && node scripts/check_helmet_models.cjs && .venv/bin/python scripts/check_pages.py"
   }
 }

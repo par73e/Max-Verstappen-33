@@ -18,7 +18,7 @@ groups=[('人物与标识 / Portrait & identity',[(data['portrait'],'Historical 
         ('官方头盔商品图 / Helmet product photography',[(p,h['title']) for h in data['helmets'] if len(h['images'])>1 for p in h['images']]),
         ('头盔档案候选 / Helmet archive candidates',[(p,h['title']) for h in data['helmets'] if len(h['images'])==1 for p in h['images']]),
         ('横幅与补充素材 / Banners',[(p['path'],p.get('alt') or 'Official banner') for p in data['banners']])]
-out.append('<h2>三维头盔 / 3D helmets</h2><p><a href="/helmets/season-2023/">2023 Season ↗</a> · <a href="/helmets/zandvoort-2024/">Zandvoort 2024 ↗</a></p><p>“<a href="https://skfb.ly/pEDBZ">Helmet Redbull - Max Verstappen</a>” by Maubian / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Geometry normalized; UVs and liveries reconstructed from the credited photographs. Approximation, not an official scan.</p>')
+out.append('<h2>三维头盔 / 3D helmets</h2><p><a href="/helmets/season-2023/">2023 Season ↗</a> · <a href="/helmets/zandvoort-2024/">Zandvoort 2024 ↗</a></p><p>“<a href="https://skfb.ly/pEDBZ">Helmet Redbull - Max Verstappen</a>” by Maubian / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Edition pages: geometry normalized; UVs and liveries reconstructed from the credited photographs. Approximation, not an official scan.<br>Homepage hero and scroll scenes: OFF+BRAND reference geometry (the reference site’s helmet-21.glb) with Max’s 2023 livery reconstructed from the credited photographs into its UVs (scripts/bake_source_fit_helmet.py); the standalone edition pages use Maubian’s mesh. 首页与滚动场景采用 OFF+BRAND 参考几何与摄影重建的 2023 涂装。</p>')
 seen=set()
 for title,items in groups:
     out.append('<h2>'+html.escape(title)+'</h2><main>')

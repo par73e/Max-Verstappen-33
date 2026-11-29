@@ -1,0 +1,26 @@
+{
+  "assets/derived/helmet-artwork/shell/front-shell.png": {
+    "source": "assets/derived/helmet-artwork/front-flat.png",
+    "bandColumns": [
+      533,
+      1666
+    ],
+    "coveredPixels": 36410
+  },
+  "assets/derived/helmet-artwork/shell/right-shell.png": {
+    "source": "assets/derived/helmet-artwork/right-flat.png",
+    "bandColumns": [
+      381,
+      1166
+    ],
+    "coveredPixels": 26854
+  },
+  "assets/derived/helmet-artwork/shell/left-shell.png": {
+    "source": "assets/derived/helmet-artwork/left-flat.png",
+    "bandColumns": [
+      955,
+      1883
+    ],
+    "coveredPixels": 31301
+  }
+}
