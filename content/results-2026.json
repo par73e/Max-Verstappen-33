@@ -5,7 +5,7 @@
     "url": "https://api.jolpi.ca/ergast/f1/2026/drivers/max_verstappen/results/",
     "limit": "100",
     "offset": "0",
-    "total": "21",
+    "total": "23",
     "RaceTable": {
       "season": "2026",
       "driverId": "max_verstappen",
@@ -1170,6 +1170,126 @@
               "Time": {
                 "millis": "5259624",
                 "time": "1:27:39.624"
+              }
+            }
+          ]
+        },
+        {
+          "season": "2026",
+          "round": "22",
+          "url": "https://www.formula1.com/en/results/2026/races/1301/qatar/race-result",
+          "raceName": "Qatar Grand Prix",
+          "Circuit": {
+            "circuitId": "losail",
+            "url": "https://en.wikipedia.org/wiki/Lusail_International_Circuit",
+            "circuitName": "Lusail International Circuit",
+            "Location": {
+              "lat": "25.49",
+              "long": "51.4542",
+              "locality": "Lusail",
+              "country": "Qatar"
+            }
+          },
+          "date": "2026-11-29",
+          "time": "16:00:00Z",
+          "Results": [
+            {
+              "number": "3",
+              "position": "4",
+              "positionText": "4",
+              "points": "12",
+              "Driver": {
+                "driverId": "max_verstappen",
+                "permanentNumber": "3",
+                "code": "VER",
+                "url": "http://en.wikipedia.org/wiki/Max_Verstappen",
+                "givenName": "Max",
+                "familyName": "Verstappen",
+                "dateOfBirth": "1997-09-30",
+                "nationality": "Dutch"
+              },
+              "Constructor": {
+                "constructorId": "red_bull",
+                "url": "https://en.wikipedia.org/wiki/Red_Bull_Racing",
+                "name": "Red Bull",
+                "nationality": "Austrian"
+              },
+              "grid": "6",
+              "laps": "57",
+              "status": "Finished",
+              "Time": {
+                "time": "+34.254s"
+              },
+              "FastestLap": {
+                "rank": "2",
+                "lap": "57",
+                "Time": {
+                  "time": "1:26.142"
+                },
+                "AverageSpeed": {
+                  "units": "kph",
+                  "speed": "226.467"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "season": "2026",
+          "round": "23",
+          "url": "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/race-result",
+          "raceName": "Abu Dhabi Grand Prix",
+          "Circuit": {
+            "circuitId": "yas_marina",
+            "url": "https://en.wikipedia.org/wiki/Yas_Marina_Circuit",
+            "circuitName": "Yas Marina Circuit",
+            "Location": {
+              "lat": "24.4672",
+              "long": "54.6031",
+              "locality": "Abu Dhabi",
+              "country": "UAE"
+            }
+          },
+          "date": "2026-12-06",
+          "time": "13:00:00Z",
+          "Results": [
+            {
+              "number": "3",
+              "position": "1",
+              "positionText": "1",
+              "points": "25",
+              "Driver": {
+                "driverId": "max_verstappen",
+                "permanentNumber": "3",
+                "code": "VER",
+                "url": "http://en.wikipedia.org/wiki/Max_Verstappen",
+                "givenName": "Max",
+                "familyName": "Verstappen",
+                "dateOfBirth": "1997-09-30",
+                "nationality": "Dutch"
+              },
+              "Constructor": {
+                "constructorId": "red_bull",
+                "url": "https://en.wikipedia.org/wiki/Red_Bull_Racing",
+                "name": "Red Bull",
+                "nationality": "Austrian"
+              },
+              "grid": "4",
+              "laps": "58",
+              "status": "Finished",
+              "Time": {
+                "time": "1:27:36.635"
+              },
+              "FastestLap": {
+                "rank": "1",
+                "lap": "36",
+                "Time": {
+                  "time": "1:27.335"
+                },
+                "AverageSpeed": {
+                  "units": "kph",
+                  "speed": "217.685"
+                }
               }
             }
           ]

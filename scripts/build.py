@@ -7,7 +7,9 @@ import urllib.parse
 from pathlib import Path
 from bs4 import BeautifulSoup, NavigableString, Comment
 from PIL import Image
-from theme import theme_colors,theme_engine,PALETTE,rive_transfer
+from theme import theme_colors,PALETTE,rive_transfer
+from engine_patches import apply_engine_patches
+from web_media import web_image, web_image_meta, build_home_gallery
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT/'public'
@@ -95,35 +97,45 @@ for canvas in soup.select('[data-rive-ln4]'):
 mobile_name=soup.select_one('.home-hero-tablet-text-w')
 if mobile_name:
     mobile_name.clear()
-    mobile_name.append(BeautifulSoup('<div class="mv-mobile-wordmark"><span>MAX</span><strong>VERSTAPPEN</strong></div>', 'html.parser'))
+    mobile_name.append(BeautifulSoup('<div class="mv-mobile-wordmark"><span>MAX</span> <strong>VERSTAPPEN</strong></div>', 'html.parser'))
+
+from season import apply_home_season
+apply_home_season(soup)
 
 photos = assets['photos']
-photo_order = [0, 1, 10, 11, 12, 13, 14, 17, 18, 20]
+home_gallery = build_home_gallery()
 for i, image in enumerate(soup.select('.is-horizontal-scroll')):
-    p = photos[photo_order[i % len(photo_order)] % len(photos)]
-    image['src'] = p['path']; image['alt'] = 'Max Verstappen · 官方赛事影像'
+    item = home_gallery[i % len(home_gallery)]
+    image['src'] = item['path']
+    image['alt'] = item['alt']
+    image['width'] = str(item['outWidth'])
+    image['height'] = str(item['outHeight'])
+    image['decoding'] = 'async'
     image.attrs.pop('srcset', None); image.attrs.pop('sizes', None)
-    tile=image.find_parent(class_='horizontal-item') or image.parent.parent
-    for caption in tile.find_all(string=re.compile(r', 20\d\d$')):
-        source_url=next((r['url'] for r in json.loads((ROOT/'assets-manifest.json').read_text()) if r.get('path')=='public'+p['path']), '')
-        place='Mexico City' if 'GP_Mexico' in source_url else 'São Paulo' if ('GP_Sao_Paulo' in source_url or 'brazilhelmet' in source_url) else 'Race archive'
-        year=re.search(r'/img/(20\d{2})/',source_url)
-        caption.replace_with(place+(', '+year.group(1) if year else ''))
+    tile = image.find_parent(class_='horizontal-item-w') or image.parent.parent
+    eyebrow = tile.select_one('.text-eyebrow')
+    if eyebrow:
+        eyebrow.string = item['caption']
 menu_photos = [
-    '/max/max-rb20-launch-3840.webp',
-    '/max/curated/exe-0-portrait.jpg',
-    '/max/curated/off-kart-00.jpg',
-    '/max/curated/celebration-lv-01.jpg',
-    '/max/curated/gt3-00.jpg',
+    web_image('/max/max-rb20-launch-3840.webp', max_width=1920),
+    web_image('/max/curated/exe-0-portrait.jpg'),
+    web_image('/max/curated/off-kart-00.jpg'),
+    web_image('/max/curated/celebration-lv-01.jpg'),
+    web_image('/max/curated/gt3-00.jpg'),
 ]
 for i, image in enumerate(soup.select('.menu-img-top,.menu-img-no-blend')):
     image['src'] = menu_photos[(i // 2) % len(menu_photos)]
     image['alt'] = 'Max Verstappen'
+    image['decoding'] = 'async'
     image.attrs.pop('srcset', None); image.attrs.pop('sizes', None)
 for i, image in enumerate(soup.select('.is-social-card')):
     p = photos[[4, 5, 8, 15, 21, 27, 28][i % 7] % len(photos)]
-    image['src']=p['path'];image['alt']='Max Verstappen · 赛事影像'
-    image.attrs.pop('srcset',None)
+    web_src, w, h = web_image_meta(p['path'])
+    image['src'] = web_src; image['alt'] = 'Max Verstappen · 赛事影像'
+    if w and h:
+        image['width'] = str(w); image['height'] = str(h)
+    image['loading'] = 'lazy'; image['decoding'] = 'async'
+    image.attrs.pop('srcset', None); image.attrs.pop('sizes', None)
 for image in soup.select('.otot-home-img'):
     if 'is-helmet' in (image.get('class') or []):
         image['src']='/max/otot-helmet-cutout.webp'
@@ -133,7 +145,7 @@ for image in soup.select('.otot-home-img'):
         image['alt']='Max Verstappen portrait, side profile'
     image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
 for image in soup.select('.is-otot-home-end'):
-    image['src']='/max/max-rb20-seated-3840.webp';image['alt']='Max Verstappen seated beside the RB20 · Will Cornelius / Red Bull Content Pool, 2024';image.attrs.pop('srcset',None)
+    image['src']=web_image('/max/max-rb20-seated-3840.webp', max_width=1920);image['alt']='Max Verstappen seated beside the RB20 · Will Cornelius / Red Bull Content Pool, 2024';image['decoding']='async';image.attrs.pop('srcset',None)
 
 # One canonical right-facing view per real design. Alternate angles remain
 # in each detail page instead of repeating the same design across the archive.
@@ -196,9 +208,9 @@ for image in soup.find_all('img'):
 
 exe_photos=['/max/curated/celebration-lv-02.jpg','/max/curated/exe-0-portrait.jpg','/max/curated/exe-2-landscape.jpg','/max/curated/exe-3-portrait.jpg']
 for i,image in enumerate(soup.select('.is-exe-scroll')):
-    image['src']=exe_photos[i%len(exe_photos)];image['alt']='Max Verstappen · Four-Time World Champion';image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
+    image['src']=web_image(exe_photos[i%len(exe_photos)]);image['alt']='Max Verstappen · Four-Time World Champion';image['decoding']='async';image.attrs.pop('srcset',None);image.attrs.pop('sizes',None)
 for image in soup.select('.footer-bg-img'):
-    image['src']='/max/footer-max-worn-2024.png';image['alt']='Max Verstappen wearing his 2024 helmet and Red Bull race suit';image.attrs.pop('srcset',None)
+    image['src']=web_image('/max/footer-max-worn-2024.png', quality=85);image['alt']='Max Verstappen wearing his 2024 helmet and Red Bull race suit';image['decoding']='async';image.attrs.pop('srcset',None)
 
 # Authentic motorsport & Verstappen partner marks: dark navy on paper, off-white on dark footer.
 brand_marks=[
@@ -229,10 +241,21 @@ for i,mark in enumerate(soup.select('.footer-marquee-svg')):
     else:
         mark.clear();mark.append(BeautifulSoup(f'<img src="{src}" alt="{label}">', 'html.parser'))
 
-for anchor in soup.select('a[href]'):
+# Convert the showcase section's primary CTA to a non-commerce On Track link
+# BEFORE stripping all shopping/store links site-wide.
+exe_section=soup.select_one('.is-lando-exe')
+if exe_section:
+    exe_btn=exe_section.select_one('a.btn-w')
+    if exe_btn:
+        exe_btn['href']='/on-track/'
+        exe_btn.attrs.pop('target',None);exe_btn.attrs.pop('rel',None)
+        btn_txt=exe_btn.select_one('.btn-text')
+        if btn_txt:btn_txt.string='Explore On Track'
+
+for anchor in list(soup.select('a[href]')):
     href=anchor['href']
     if 'landonorris' in href and ('store' in href or '.store' in href):
-        anchor['href']='https://store.verstappen.com/en/';anchor['target']='_blank';anchor['rel']='noopener noreferrer'
+        anchor.decompose();continue
     elif 'instagram.com/' in href: anchor['href']='https://www.instagram.com/maxverstappen1/'
     elif 'youtube.com/' in href: anchor['href']='https://www.youtube.com/@MaxVerstappen1'
     elif 'tiktok.com/' in href:
@@ -278,8 +301,6 @@ for heading in soup.select('h2'):
 translations={
     'Most recent results, career stats and photos from trackside.':'赛道之上：比赛记录与围场影像。',
     'Campaigns, shoots and other such promotional materials for fans':'赛道之外：生活、活动与赛车热爱。',
-    'From his iconic blobs to innovative one-off designs, Max has always been passionate about designing innovative and memorable helmets.':'头盔收藏：不同赛季的设计与细节。',
-    'Lando is proud to collaborate with a range of partners, who share his passion for performance across a range of industries.':'从 F1 到模拟赛车，探索维斯塔潘的竞速世界。',
     'Explore the world of Max Verstappen. Racing, helmets and collectibles, brought together for the fans.':'2021–2024 四连冠。从围场到领奖台，记录维斯塔潘对极限的不懈追逐。',
     'Explore the details of Max’s helmets, from season designs to special editions and memorable race weekends.':'从赛季设计到特别涂装，近看维斯塔潘的头盔收藏。',
     'From Formula 1 to GT racing and the virtual circuit. Explore the worlds of Max Verstappen.':'从 F1、GT 赛车到虚拟赛道，探索维斯塔潘的竞速世界。',
@@ -289,18 +310,7 @@ for p in list(soup.select('p')):
     if txt in translations:
         span=soup.new_tag('span');span['class']=['mv-zh'];span.string=translations[txt];p.append(span)
 
-# Convert the showcase section's primary CTA to a non-commerce On Track link
-# before stripping all shopping/store links site-wide.
-exe_section=soup.select_one('.is-lando-exe')
-if exe_section:
-    exe_btn=exe_section.select_one('a.btn-w')
-    if exe_btn:
-        exe_btn['href']='/on-track/'
-        exe_btn.attrs.pop('target',None);exe_btn.attrs.pop('rel',None)
-        btn_txt=exe_btn.select_one('.btn-text')
-        if btn_txt:btn_txt.string='Explore On Track'
-
-# This is a driver showcase: remove purchase links instead of redirecting to a shop.
+# This is a driver showcase: remove any remaining purchase links instead of redirecting to a shop.
 for anchor in list(soup.select('a[href]')):
     if any(host in anchor['href'] for host in ['store.verstappen.com', 'landonorris.store', 'store.landonorris']):
         anchor.decompose()
@@ -369,13 +379,23 @@ loader_label=soup.new_tag('span',attrs={'class':'mv-loader-label','aria-hidden':
 loader_label.string='MAX VERSTAPPEN'
 poster.append(loader_label)
 transition.append(poster)
+# Provide a static Max portrait inside [data-gl="head"] that stays hidden during WebGL and appears under html.gl-fallback.
+head_gl=soup.select_one('[data-gl="head"]')
+if head_gl and not head_gl.select_one('.mv-gl-fallback-portrait'):
+    head_gl.append(BeautifulSoup('<img class="mv-gl-fallback-portrait" src="/max/portrait-serious-2k.webp" alt="Max Verstappen" loading="lazy" decoding="async">', 'html.parser'))
+
 critical=soup.new_tag('style',id='mv-first-paint')
 # Keep the root background transparent: the reference WebGL wrapper uses z-index
 # -1 and otherwise gets painted underneath the opaque body background.
 critical.string='''.transition-w:not([data-phase]){display:block!important;position:fixed;inset:0;width:100%;height:100%;z-index:9999;background:#ef6b19!important}
 .transition-w:not([data-phase])>:not(.mv-intro-poster),.transition-w[data-phase]>:not(.mv-intro):not(.mv-intro-poster):not(.mv-cover):not(.mv-route-stage){visibility:hidden}
 .mv-intro-poster{position:absolute;inset:0;display:grid;place-items:center}
-.mv-intro-poster svg{display:block;width:min(30vw,210px);height:auto}'''+(PUBLIC/'loader.css').read_text()
+.mv-intro-poster svg{display:block;width:min(30vw,210px);height:auto}
+.mv-gl-fallback-portrait{display:none}
+html.gl-fallback .gl-wrap canvas{display:none!important}
+html.gl-fallback [data-gl="head"]{background:#f4f6fa}
+html.gl-fallback .mv-gl-fallback-portrait{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+html.gl-fallback .nav,html.gl-fallback .nav-menu{pointer-events:auto}'''+(PUBLIC/'loader.css').read_text()
 
 head_style=soup.new_tag('link',rel='stylesheet',href='/mv33.css');soup.head.append(head_style)
 soup.head.append(soup.new_tag('link',rel='stylesheet',href='/theme.css'))
@@ -392,8 +412,6 @@ soup.body.insert(0,BeautifulSoup(filter_svg,'html.parser'))
 for src in ['/render-budget.js','/intro.js','/helmet-materials.js','/page-transition.js']:
     soup.head.append(soup.new_tag('script',src=src))
 app=soup.new_tag('script',src='/mv33.js',defer='');soup.body.append(app)
-data=soup.new_tag('script',id='mv33-assets',type='application/json');data.string=json.dumps(assets,ensure_ascii=False);soup.body.append(data)
-bio=soup.new_tag('script',id='mv33-content',type='application/json');bio.string=json.dumps(content,ensure_ascii=False).replace('<','\\u003c');soup.body.append(bio)
 
 # Factual adaptation is explicit and source-backed, not a surname substitution.
 statement=soup.select_one('.impact-content-w .text-impact-lg-mona')
@@ -411,14 +429,6 @@ for node in list(soup.find_all(string=True)):
     value=str(node)
     for old,new in [('Calendar','Calendar'),('Sāo Paulo','São Paulo'),('Hall of Fame','Design Archive'),('view partnerships','Explore racing'),('Partnerships','Racing Worlds'),('partners','COLLABS'),('&campaigns','& RACING WORLDS'),('All rights reserved','Unofficial fan site')]:value=value.replace(old,new)
     if value!=str(node):node.replace_with(value)
-# Sync Homepage Hero Next Race card to Round 22 Qatar GP (Lusail, 27-29 Nov 2026).
-next_race_box=soup.select_one('.home-hero-next-race-w')
-if next_race_box:
-    for c in next_race_box.select('canvas[data-rive-input-track]'):
-        c['data-rive-input-track']='lusail'
-    for node in list(next_race_box.find_all(string=True)):
-        if 'São Paulo' in str(node) or 'Brazil' in str(node):
-            node.replace_with('Qatar')
 for badge in soup.select('.horizontal-pill-text'):badge.string='MV'
 footer_title=soup.select_one('h2.footer')
 if footer_title:
@@ -454,189 +464,23 @@ for path in (PUBLIC/'reference').glob('*.css'):
         css=css.replace(url,local(url))
     path.write_text(css)
 
-engine=(ROOT/'reference/lando-engine.js').read_text()
-engine=engine.replace('https://lando.itsoffbrand.io/gl','/gl')
-engine=engine.replace('https://assets.itsoffbrand.io/lando/rive/','/rive/')
-engine=engine.replace('https://lando.itsoffbrand.io/rive/','/rive/')
-engine=engine.replace('f.wasmURL="https://unpkg.com/".concat(C.name,"@").concat(C.version,"/rive.wasm")','f.wasmURL="/rive/rive.wasm"')
-engine=engine.replace('iQ=window.innerWidth>991?"webp":"ktx2"','iQ="webp"')
-engine=engine.replace('this.activeTextureLoader=window.innerWidth>991?this.customTextureLoader:this.customKtx2TextureLoader','this.activeTextureLoader=this.customTextureLoader')
-engine=engine.replace('customTextureLoader(A,Q){return new Promise((B)=>{this.textureLoader.load(A,',
-'''customTextureLoader(A,Q){return new Promise(async(B)=>{try{if(window.mv33TextureURL)A=await window.mv33TextureURL(A);this.textureLoader.load(A,''')
-engine=engine.replace('B(),Q(E)},void 0,(E)=>{console.error(E)})})}customKtx2TextureLoader',
-'''B(),Q(E)},void 0,(E)=>{console.error(E);B()})}catch(e){console.error(e);B()}})}customKtx2TextureLoader''',1)
-engine=engine.replace('WE DID IT AT HOME WE DID IT AT HOME','MAX VERSTAPPEN MAX VERSTAPPEN')
-engine=engine.replace('A BRITISH GP WEEKEND I WILL REMEMBER FOREVER','A LIFE IN RACING ON AND OFF THE TRACK')
-# Keep the reference pointer amplitude so the portrait does not drift away
-# from the helmet during local reveals (the helmet uses 1/1.5 of head rotation).
-# Keep the reference displaced-portrait architecture, with enough geometry for inferred facial depth.
-engine=engine.replace('new QB(1,1,128,128)','new QB(1,1,256,256)')
-# Touch screens have no hover pointer trail. Keep the explicit helmet lock/wipe,
-# but prevent an old fluid-cursor streak from cutting through the resting face.
-engine=engine.replace('uHelmetHover:new YA(0),','uHelmetHover:new YA(0),uPointerTrail:new YA(window.innerWidth>991?1:0),')
-engine=engine.replace('Q.uniforms.uHelmetHover=this.uniforms.uHelmetHover,','Q.uniforms.uHelmetHover=this.uniforms.uHelmetHover,Q.uniforms.uPointerTrail=this.uniforms.uPointerTrail,')
-engine=engine.replace('uniform float uHelmetHover;','uniform float uHelmetHover;\n uniform float uPointerTrail;')
-engine=engine.replace('float cursorEffect = step(0.1, textureCursorEffect.r);','float cursorEdge = max(fwidth(textureCursorEffect.r), 0.01); float cursorEffect = smoothstep(0.1 - cursorEdge, 0.1 + cursorEdge, textureCursorEffect.r) * uPointerTrail;')
-engine=engine.replace('if(this.headDefault.update(this.helmetRevealValue,this.scrollProgress),','if(this.renderPlane.mesh.material.uniforms.uPointerTrail.value=this.headDefault.uniforms.uPointerTrail.value=(window.innerWidth>991||document.querySelector("[data-home-swipe-toggle]")?.getAttribute("aria-pressed")==="true")?1:0,this.headDefault.update(this.helmetRevealValue,this.scrollProgress),')
-def patch_engine(source,old,new,label):
-    """Exact-string engine patch that fails loudly when the retained reference no longer contains its anchor."""
-    count=source.count(old)
-    if count!=1:raise SystemExit(f'engine patch "{label}" matched {count} times: reference/lando-engine.js changed')
-    return source.replace(old,new)
-# The head material takes the offline maps as they are (scripts/build_head_maps.py): the normals carry the face
-# relief, so they are used at full strength as on the reference site, and the colour is de-lit, so the engine lights it.
-# roughness.webp is matte (1.0) everywhere except the eyeballs (0.094), which gives the eyes their catchlight only.
-engine=patch_engine(engine,'normalMap:this.gl.assets.textures.head.normal,roughnessMap:this.gl.assets.textures.head.roughness,metalnessMap:this.gl.assets.textures.head.roughness',
-    'normalMap:this.gl.assets.textures.head.normal,normalScale:new kA(1,1),roughnessMap:this.gl.assets.textures.head.roughness,roughness:1,metalness:0','head material')
-# The neutral-white studio HDRI (scripts/build_neutral_hdri.py) lights every scene: the reference one carries a +18% magenta cast.
-neutral_hdri='max/hdri/studio_small_08_1k--neutral.hdr'
-if not (PUBLIC/neutral_hdri).is_file() or (PUBLIC/neutral_hdri).stat().st_size==0:
-    raise SystemExit(f'{neutral_hdri} is missing: run npm run hdri:neutral')
-engine=patch_engine(engine,'vQ+"/hdri/studio_small_08_1k--light.hdr"',f'"/{neutral_hdri}"','neutral studio HDRI')
-# The homepage hero has a studio of its own (scripts/build_neutral_hdri.py): the same soft boxes with the walls and the
-# floor flagged dark, so the white shell is modelled by light instead of flat. It rides in the engine's faded slot, the one
-# map the engine loads and MV33 never used: no request is added. The scroll scenes and the helmet pages keep the neutral map.
-studio_hdri='max/hdri/studio_small_08_1k--studio.hdr'
-if not (PUBLIC/studio_hdri).is_file() or (PUBLIC/studio_hdri).stat().st_size==0:
-    raise SystemExit(f'{studio_hdri} is missing: run npm run hdri:neutral')
-engine=patch_engine(engine,'vQ+"/hdri/studio_small_08_1k--faded.hdr"',f'"/{studio_hdri}"','homepage studio HDRI')
-engine=patch_engine(engine,'this.hdri.faded=Q,this.hdri.faded.mapping=$I','this.hdri.faded=Q,this.hdri.studio=Q,this.hdri.faded.mapping=$I','homepage studio HDRI slot')
-# The head textures live in a content-hashed directory named in the bridge; every file the engine asks for must be there.
+# Pre-flight verify offline head textures and homepage shell PBR assets exist before patching engine.
 head_dir=re.search(r"const H='(/max/head-webp-[0-9a-f]{10}/)';",(PUBLIC/'texture-bridge.js').read_text())
 if not head_dir or any(not (PUBLIC/(head_dir.group(1)+name).lstrip('/')).is_file() for name in ('diffuse.webp','alpha.webp','depth.webp','normal.webp','roughness.webp','shadow-softer-edit.webp')):
     raise SystemExit('head textures are missing: run .venv-maps/bin/python -I scripts/build_head_maps.py')
-# Homepage shell PBR channels and the cropped visor banner come from scripts/build_home_shell_pbr.py.
 for shell_asset in ('source-fit/season-2023-home-metallic.webp','source-fit/season-2023-home-roughness.webp','season-2023-visor-banner.webp'):
     if not (PUBLIC/'max/materials'/shell_asset).is_file():
         raise SystemExit(f'{shell_asset} is missing: run .venv-maps/bin/python -I scripts/build_home_shell_pbr.py')
-# Bound full-screen buffers while keeping texture and DOM/SVG source detail.
-# Retina desktops keep a 5.5 MP first screen (1440x900 at DPR 2); the head and the helmet are no longer downsampled to 1.5x.
-engine=patch_engine(engine,'this.pixelRatio=this.width>768?Math.min(window.devicePixelRatio,1.25):Math.min(window.devicePixelRatio,2),window.addEventListener',
-    'this.pixelRatio=Math.min(window.devicePixelRatio,2,Math.sqrt(5500000/(this.width*this.height))),window.addEventListener','pixel ratio on boot')
-engine=patch_engine(engine,'this.pixelRatio=this.width>768?Math.min(window.devicePixelRatio,1.25):Math.min(window.devicePixelRatio,2),this.trigger("resize")',
-    'this.pixelRatio=Math.min(window.devicePixelRatio,2,Math.sqrt(5500000/(this.width*this.height))),this.trigger("resize")','pixel ratio on resize')
-# GSAP can tick at 120Hz. Render at 60Hz during interaction, 30Hz while idle,
-# and never submit WebGL work for a hidden document. Use the actual frame delta.
-engine=engine.replace('update(){if(this.isLoaded){if(this.renderer.update()',
-    'update(){if(document.hidden)return;if(window.mv33RenderBudget){if(!window.mv33RenderBudget.beginFrame())return;this.time.delta=Math.min(window.mv33RenderBudget.deltaMs,33.3333333333)/10;}if(this.isLoaded){if(this.renderer.update()')
-# Retain the source boot sequencing, wiring cold-boot mount + orange "3" SPA route transition.
-# Trim redundant 1000ms extra delay in mL() to 150ms since intro.js enforces a clean integer cycle.
-engine=engine.replace('AL(),C(),O$(),setTimeout(()=>{H$()},1000)','AL(),C(),O$(),setTimeout(()=>{H$()},150)')
-start=engine.index('async function BL(){');end=engine.index('var xU,mj=',start)
-engine=engine[:start]+"async function BL(){window.mv33Transition.mount();xJ={initialInput:{value:true},transitionInInput:{value:false},transitionOutInput:{value:false}};return xJ;}function EL(){window.mv33Transition.routeCover();}function H$(){window.mv33Transition.reveal();}"+engine[end:]
-# Fix strict-mode undeclared identifier in Calendar enter handler b$(), add Calendar leave cleanup, and normalize trailing slashes in ID().
-engine=engine.replace('j$(debug=!1)','j$(!1)')
-engine=engine.replace('case oB.NOT_FOUND:dL();break;',
-                      'case oB.CALENDAR:TA.getAll().forEach(K=>{if(K.trigger?.matches?.(\'[data-cal-item],[data-gl="tracks"],[data-stat-list],[data-countdown-wrap]\'))K.kill()});break;case oB.NOT_FOUND:dL();break;')
-engine=engine.replace('if(B.getAttribute("href")===A)B.classList.add("w--current")',
-                      'if((B.getAttribute("href")||"").replace(/\\/+$/,"")===(A||"").replace(/\\/+$/,"")&&(B.getAttribute("href")||"").startsWith("/"))B.classList.add("w--current")')
-# Hover card guard in T$(): the per-list card of the Calendar and On Track highlight rows shows the hovered row's
-# hidden photograph. A row with an empty one (Webflow's w-dyn-bind-empty) or an SVG stand-in must not open it, and the
-# pointer loop must not reopen it while such a row is under the pointer. Lists without row photographs (the schedule's
-# circuit visualiser) keep the reference behaviour.
-engine=patch_engine(engine,'function T$(){let A=document.querySelectorAll("[data-stat-list]")',
-    'function T$(){let mvHoverSrc=img=>img?(img.getAttribute("src")||"").trim():"",mvHoverImage=img=>{let s=mvHoverSrc(img);return!!s&&!/\\.svg$/i.test(s)};let A=document.querySelectorAll("[data-stat-list]")',
-    'hover card helpers')
-engine=patch_engine(engine,'if(Y&&!Z.isHovered)Z.isHovered=!0,Z.tl.timeScale(1).play();else if(!Y&&Z.isHovered)Z.isHovered=!1,Z.tl.timeScale(2).reverse();',
-    'if(Y&&!Z.isHovered&&!Z.isEmpty)Z.isHovered=!0,Z.tl.timeScale(1).play();else if(!Y&&Z.isHovered)Z.isHovered=!1,Z.isEmpty=!1,Z.tl.timeScale(2).reverse();else if(!Y)Z.isEmpty=!1;',
-    'hover card pointer loop')
-engine=patch_engine(engine,'let Y=Z.querySelector("img");m.set(Z,{',
-    'let Y=Z.querySelector("img"),mvPhotoList=!!H.querySelector("[data-stat-hover-img]");m.set(Z,{',
-    'hover card list type')
-engine=patch_engine(engine,'U.observe(H),E.set(H,{hoverObject:Z,tl:W,isHovered:!1}),',
-    'U.observe(H),E.set(H,{hoverObject:Z,tl:W,isHovered:!1,isEmpty:!1}),',
-    'hover card state')
-engine=patch_engine(engine,'if(X&&Y)D.addEventListener("mouseover",()=>{let F=X.getAttribute("src");if(F)Y.src=F})})',
-    'if(X&&Y)D.addEventListener("mouseover",()=>{let F=X.classList.contains("w-dyn-bind-empty")?"":mvHoverSrc(X),st=E.get(H);'
-    'if(F&&mvHoverImage(X)){if(mvHoverSrc(Y)!==F)Y.src=F;if(st)st.isEmpty=!1,st.isHovered&&st.tl.timeScale(1).play()}'
-    'else if(st)st.isEmpty=!0,st.tl.timeScale(2).reverse()})})',
-    'hover card row image')
-engine=patch_engine(engine,'H.addEventListener("mouseenter",()=>{let D=E.get(H);D.isHovered=!0,D.tl.play()})',
-    'H.addEventListener("mouseenter",()=>{let D=E.get(H);D.isHovered=!0,(!mvPhotoList||mvHoverImage(Y))&&D.tl.play()})',
-    'hover card enter')
-# ---- Homepage realism, phase 1 (docs/MV33首页真实感二期深度升级执行文档.md) ----
-# WS-A1: the bundled three.js classes the materials need. The homepage GLB only declares pbrMetallicRoughness, so
-# GLTFLoader hands out MeshStandardMaterial and every clearcoat / iridescence / specular setting stayed inactive.
-engine=patch_engine(engine,'if(eR.isWebGL2Available())bI=new RQ({canvas:"canvas.gl"});',
-    "window.MV33_THREE={MeshPhysicalMaterial:bE,MeshStandardMaterial:Y0,HalfFloatType:vB,UnsignedByteType:L0,LinearFilter:q0,LinearMipmapLinearFilter:rE,"
-    "supportsHalfFloatRT(renderer){const gl=renderer?.getContext?.();return Boolean(gl&&renderer.capabilities?.isWebGL2&&"
-    "(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')));}};"
-    'if(eR.isWebGL2Available())bI=new RQ({canvas:"canvas.gl"});','three.js symbol export')
-# WS-A5: the head colour maps take trilinear + anisotropic samples instead of nearest (no stair-steps on stubble and
-# collar). Every other texture (4K shell normal, visor roughness) takes mipmaps + linear, as the reference's compressed ones do.
-engine=patch_engine(engine,'this.textures.head.diffuse.minFilter=K0,this.textures.head.diffuse.magFilter=K0,this.textures.head.shadow.softerEdit.minFilter=K0,this.textures.head.shadow.softerEdit.magFilter=K0,',
-    'this.textures.head.diffuse.minFilter=rE,this.textures.head.diffuse.magFilter=q0,this.textures.head.shadow.softerEdit.minFilter=rE,this.textures.head.shadow.softerEdit.magFilter=q0,'
-    'this.textures.head.diffuse.anisotropy=Math.min(8,this.gl.renderer.instance.capabilities.getMaxAnisotropy()),'
-    'this.textures.head.shadow.softerEdit.anisotropy=this.textures.head.diffuse.anisotropy,','head colour map filtering')
-engine=patch_engine(engine,'this.textures[A][Q].minFilter=K0,this.textures[A][Q].magFilter=K0,',
-    'this.textures[A][Q].minFilter=rE,this.textures[A][Q].magFilter=q0,','other texture filtering')
-# The head scene renders into a half-float, 2x multisampled target: values above 1.0 and skin gradients are neither clipped nor quantised to 8-bit linear.
-engine=patch_engine(engine,'this.defaultRenderTarget=new XB(this.gl.sizes.width*this.gl.sizes.pixelRatio,this.gl.sizes.height*this.gl.sizes.pixelRatio,{samples:1})',
-    'this.defaultRenderTarget=new XB(this.gl.sizes.width*this.gl.sizes.pixelRatio,this.gl.sizes.height*this.gl.sizes.pixelRatio,'
-    '{samples:2,type:window.MV33_THREE?.supportsHalfFloatRT?.(this.gl.renderer.instance)?vB:L0})','head scene render target')
-# The reference encoded the paper colours twice: THREE.ColorManagement already stores them linear, and the compositor
-# converts to sRGB once more, which lifted #f4f6fa to #fafbfd. Linear values give the WebGL paper the exact CSS colour.
-for color_name in ('COLOR_OUTLINE','COLOR_FOREGROUND','COLOR_BACKGROUND','COLOR_CURSOR_FOREGROUND','COLOR_CURSOR_BACKGROUND','COLOR_CURSOR_OUTLINE','COLOR_FILTER'):
-    engine=patch_engine(engine,f'{color_name}:new YA(new pA(window.landoGL.params.headScene.{color_name}).convertLinearToSRGB())',
-        f'{color_name}:new YA(new pA(window.landoGL.params.headScene.{color_name}))',f'head scene colour {color_name}')
-engine=patch_engine(engine,'new pA(Q.dataset.glHover).convertLinearToSRGB()','new pA(Q.dataset.glHover)','hover colour')
-# The eye-only roughness map (scripts/build_head_maps.py) is loaded and bound; a soft shoulder keeps cheek highlights below clipping.
-engine=patch_engine(engine,'this.promises.push(this.customTextureLoader(window.landoGL.assets.textures.head.normal,(Q)=>{this.textures.head.normal=Q})),',
-    'this.promises.push(this.customTextureLoader(window.landoGL.assets.textures.head.normal,(Q)=>{this.textures.head.normal=Q})),'
-    'this.promises.push(this.activeTextureLoader(window.landoGL.assets.textures.head.roughness,(Q)=>{this.textures.head.roughness=Q})),','head roughness map loader')
-head_shoulder='''float mvMaxC = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
-if (mvMaxC > 0.85) {
-  float mvKnee = 0.85 + (1.0 - 0.85) * tanh((mvMaxC - 0.85) / 0.45);
-  outgoingLight *= mvKnee / mvMaxC;
-}
-#include <opaque_fragment>'''
-engine=patch_engine(engine,'`)},this.instance=new OQ(this.geometry,this.material)}',
-    '`).replace("#include <opaque_fragment>",`'+head_shoulder+'`)},this.instance=new OQ(this.geometry,this.material)}','head highlight shoulder')
-# The homepage and the scroll scenes (On Track, 404) all open the reconstructed 2023 shell, helmet-21.glb of the reference
-# site with Max's 2023 livery baked into its UVs (scripts/bake_source_fit_helmet.py): one model, so a navigation from one
-# scene to the next has no model to swap and no flicker. ?helmet=artist opens the earlier artist's mesh for comparison,
-# and the homepage opened from such a page keeps that choice when the navigation brings it back (mv33HelmetBootParam,
-# read by scripts/helmet-scene.js). A scene that meets another model fetches it once per session (mv33HelmetModel).
-def model_url(name):
-    return '/models/'+name+'?v='+hashlib.sha256((PUBLIC/'gl/models'/name).read_bytes()).hexdigest()[:12]
-artist_name='season-2023-clean.glb'
-artist_model=model_url(artist_name)
-source_model=model_url('source-fit-season-2023.glb')
-engine=patch_engine(engine,'vQ+"/models/helmet-21.glb"',
-    '((window.mv33HelmetBootParam=new URLSearchParams(location.search).get("helmet"))==="artist"?vQ+"'+artist_model+'":vQ+"'+source_model+'")','homepage helmet model')
-engine=engine.replace('this.helmet=new F9({scene:this.defaultScene,camera:this.camera}),document.addEventListener', 'this.helmet=new F9({scene:this.defaultScene,camera:this.camera}),window.mv33HeadScene=this,document.addEventListener')
-start=engine.index('class F9{');end=engine.index('var a5=',start)
-helmet_scene=(ROOT/'scripts/helmet-scene.js').read_text()
-for token,url in (('__REFERENCE_MODEL__','/gl'+source_model),('__ARTIST_MODEL__','/gl'+artist_model)):
-    if helmet_scene.count(token)!=1:raise SystemExit(f'scripts/helmet-scene.js must name {token} once')
-    helmet_scene=helmet_scene.replace(token,url)
-engine=engine[:start]+helmet_scene+engine[end:]
-# The visor strip is the cropped 70 KB banner; nothing may load the 3 MB photograph again.
-if 'helmet-2023-front-hq.jpg' in engine:
-    raise SystemExit('engine.js still loads the 3 MB photograph for the visor banner')
-# Later scroll scenes (On Track y9 and 404 x9) use Max's authored PBR helmet & visor materials.
-for variant in ['Lime','Dark','Grid','Disco','Google']:
-    engine=engine.replace('this.gl.assets.textures.helmet.diffuse'+variant,
-                          'this.gl.assets.models.helmet.scene.getObjectByName("helmet").material.map')
-engine=engine.replace('normalMap:this.gl.assets.textures.helmet.normal,metalness:1,roughness:0.05,envMap:this.gl.assets.hdri.light,envMapIntensity:3',
-                      'map:this.gl.assets.models.helmet.scene.getObjectByName("helmet").material.map,metalness:0.35,roughness:0.3,envMap:this.gl.assets.hdri.light,envMapIntensity:1')
-engine=engine.replace('map:this.gl.assets.textures.glass.base,roughnessMap:this.gl.assets.textures.glass.roughness,normalMap:this.gl.assets.textures.glass.normal,metalnessMap:this.gl.assets.textures.helmet.metallic,',
-                      'map:this.gl.assets.models.helmet.scene.getObjectByName("glass").material.map,metalness:0.75,roughness:0.16,')
-engine=engine.replace('if(Q.name=="plastic")Q.renderOrder=1,Q.material=this.plasticMaterial})',
-                      'if(Q.name=="plastic")Q.renderOrder=1,Q.material=this.plasticMaterial}),window.mv33ApplySceneHelmet?.(this)')
-engine=engine.replace('this.helmetMaterial.envMapIntensity=1.5',
-                      'this.helmetMaterial.envMapIntensity=0.9')
-engine=engine.replace('m.to(this.helmetMaterial,{envMapIntensity:1.5,duration:2})',
-                      'm.to(this.helmetMaterial,{envMapIntensity:0.9,duration:2})')
-# Remap 3D track matcap (Calendar) from neon lime to MV33 orange/midnight navy.
-engine=engine.replace('vQ+"/textures/tracks/lando__matcap-02.webp"',
-                      '"/max/materials/mv-track-matcap.webp"')
-# Remap 404 scene giant "4" meshes from Lando lime (0xd2ff00) to MV33 orange (0xef6b19).
-engine=engine.replace('color:13827840','color:15690521')
-# Disable Lando's "disco" keyboard Easter egg (disco-02.glb).
-engine=engine.replace('this.startListening()}startListening(){document.addEventListener("keypress",this.handleKeyPress)}',
-                      'this.stopListening()}startListening(){}')
-engine=theme_engine(engine)
+
+engine = apply_engine_patches(
+    (ROOT/'reference/lando-engine.js').read_text(),
+    root=ROOT,
+    public=PUBLIC,
+    helmet_scene_path=ROOT/'scripts/helmet-scene.js',
+)
+from home_art import apply_home_art
+apply_home_art(soup)
+
 (PUBLIC/'engine.js').write_text(engine)
 soup.select_one('script[src^="/engine.js"]')['src'] = '/engine.js?v=' + hashlib.sha256(engine.encode()).hexdigest()[:12]
 (PUBLIC/'index.html').write_text(theme_colors(str(soup)))

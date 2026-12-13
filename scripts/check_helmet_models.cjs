@@ -21,8 +21,8 @@ const setup = (models, failing = {}) => {
     setTimeout(() => failing[url] > 0 ? (failing[url]--, onError(new Error('offline ' + url))) : onLoad({ scene: { getObjectByName: name => name === 'helmet' ? { userData: flag(family) } : null } }), 0);
   } } };
   assert(end > 0, 'scripts/helmet-scene.js: class F9 not found');
-  const helpers = new Function('window', 'assets', source.slice(0, end) + '\nreturn { family: window.mv33HelmetFamily, model: window.mv33HelmetModel };')(window, assets);
-  return { ...helpers, assets, calls, urls: window.MV33_HELMET_MODELS };
+  const helpers = new Function('window', 'assets', source.slice(0, end) + '\nreturn { family: window.mv33HelmetFamily, model: window.mv33HelmetModel, ensureScene: window.mv33EnsureSceneHelmet };')(window, assets);
+  return { ...helpers, assets, calls, urls: window.MV33_HELMET_MODELS, window };
 };
 
 const main = async () => {
@@ -80,9 +80,54 @@ const main = async () => {
   assert.strictEqual(await e.model(e.assets, 'reference'), reference);
   assert.deepStrictEqual(e.calls, [], 'no model is loaded when every scene shows the same one');
 
-  // The scene hands its helmet the homepage studio, and nothing in the scene names the retired native hero. (The wireframe
-  // material keeps the default depthWrite, true: scripts/check_pages.py fails on an explicit depthWrite: false in it.)
-  for (const token of ['this.homeEnv=hdri.studio||hdri.faded||hdri.light', "return this.sourceFit?'OFF+BRAND reference geometry / Max 2023 reconstructed livery'"]) {
+  // Scroll scenes (y9/x9) opened after ?helmet=artist swap to the reference shell via mv33EnsureSceneHelmet,
+  // and respect _disposed so a late callback never mutates an unmounted scene.
+  const g = setup({ helmet: artist });
+  let applied = 0;
+  g.window.mv33ApplySceneHelmet = () => { applied++; };
+  const makeMockHelmet = (sourceFit) => {
+    const child = { isMesh: true, name: 'helmet', userData: sourceFit ? { sourceFit: true } : {}, geometry: { userData: {}, dispose() { this.disposed = true; } }, material: { dispose() { this.disposed = true; } }, clone() { return makeMockHelmet(sourceFit); } };
+    const root = {
+      children: [child],
+      getObjectByName(n) { return root.children.find(c => c.name === n) || root.children.find(c => c.getObjectByName?.(n))?.getObjectByName?.(n) || null; },
+      traverse(fn) { fn(root); for (const c of root.children) fn(c); },
+      clear() { root.children = []; },
+      add(c) { root.children.push(c); },
+    };
+    return root;
+  };
+  g.assets.gltfLoader.load = (url, onLoad) => {
+    g.calls.push(url);
+    const refScene = makeMockHelmet(true);
+    setTimeout(() => onLoad({ scene: refScene }), 0);
+  };
+  const ctrl = { helmet: makeMockHelmet(false), gl: { assets: g.assets }, _disposed: false };
+  await g.ensureScene(ctrl);
+  assert.strictEqual(applied, 1, 'scroll scene swapped from artist to reference and re-applied materials');
+  assert.strictEqual(g.family(ctrl.helmet), 'reference', 'scroll scene now holds the reference shell');
+
+  // Late callback guard: if _disposed becomes true before model resolves, nothing is applied.
+  const h = setup({ helmet: artist });
+  let lateApplied = 0;
+  h.window.mv33ApplySceneHelmet = () => { lateApplied++; };
+  h.assets.gltfLoader.load = (url, onLoad) => {
+    setTimeout(() => onLoad({ scene: makeMockHelmet(true) }), 10);
+  };
+  const deadCtrl = { helmet: makeMockHelmet(false), gl: { assets: h.assets }, _disposed: false };
+  const pLate = h.ensureScene(deadCtrl);
+  deadCtrl._disposed = true;
+  await pLate;
+  assert.strictEqual(lateApplied, 0, 'disposed scroll scene ignores late reference model callback');
+
+  // The scene hands its helmet the homepage studio, keeps depthWrite and plastic exclusion, and wires destroy().
+  for (const token of [
+    'this.homeEnv=hdri.studio||hdri.faded||hdri.light',
+    "return this.sourceFit?'OFF+BRAND reference geometry / Max 2023 reconstructed livery'",
+    'float scan=pow(band,4.0)*smoothstep(0.0,edge,1.0-band)*0.1;float base=0.045;',
+    "if (!mesh.isMesh || mesh.name === 'plastic') return;",
+    'destroy(){',
+    'if(this.disposed)return;',
+  ]) {
     assert(source.includes(token), 'scripts/helmet-scene.js: missing ' + token);
   }
   for (const token of ['nativeSchuberth', 'this.native', 'helmetNative', '__NATIVE_MODEL__', 'max-schuberth-2025-native']) assert(!source.includes(token), 'scripts/helmet-scene.js: the native hero is retired (' + token + ')');

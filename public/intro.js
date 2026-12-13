@@ -13,7 +13,10 @@
  const CYCLE_MS=1500,MIN_CYCLES=1,BOUNDARY_EPS_MS=8,HANDOFF_KEY='mv33:route-handoff';
  const BG_ORANGE='#ef6b19',INK_NAVY='#101b30';
  const ROUTE_LOGO_SCALE=0.46;
- let root,mask,logo,shade,routeLayer,frame=0,timer=0,helmetGateTimer=0,phase='idle',mode='boot',startedAt=0,cycles=0;
+ let root,mask,logo,shade,routeLayer,frame=0,timer=0,helmetGateTimer=0,phase='idle',mode='boot',startedAt=0,cycles=0,coverResolve=null;
+ function settleCover(){
+  if(coverResolve){const fn=coverResolve;coverResolve=null;fn();}
+ }
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const mvArt='<path d="M561.703 156.65L673.914 268.775H449.493Z"/><path d="M112.21 156.65L224.747 268.775H0Z"/><path d="M336.957 335.725L0 0L213.33 33.475L336.957 156.65L460.584 33.475L673.914 0Z"/>';
  // Single bold motorsport-italic driver number "3" in 112x140 space; solid crossbar centered around (56, 66).
@@ -86,7 +89,7 @@
  function mount(){
   if(root&&phase!=='complete'&&phase!=='idle')return;
   root=document.querySelector('.transition-w');if(!root)return;
-  cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(helmetGateTimer);
+  cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(helmetGateTimer);settleCover();
   startedAt=performance.now();cycles=0;
   logo=root.querySelector('.mv-intro-poster');
   if(!root.querySelector('.mv-intro')){
@@ -217,7 +220,7 @@
  function routeCover(options={}){
   if(!root)mount();
   ensureRouteLayer();
-  cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(helmetGateTimer);
+  cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(helmetGateTimer);settleCover();
   mode='route';phase='route-covering';root.dataset.phase=phase;root.dataset.mode='route';
   if(options.handoff){
    try{sessionStorage.setItem(HANDOFF_KEY,String(Date.now()));}catch{}
@@ -247,12 +250,14 @@
    zoomG.style.display='none';curtain.style.opacity='0';
    const dur=140,st=performance.now();
    return new Promise(resolve=>{
+    coverResolve=resolve;
     const tick=now=>{
+     if(phase!=='route-covering'){settleCover();return;}
      const t=Math.max(0,Math.min(1,(now-st)/dur));
      curtain.style.opacity=String(t);
      setLogoTransform(ROUTE_LOGO_SCALE,t);
      if(t<1)frame=requestAnimationFrame(tick);
-     else{showOrangeCurtainHold();phase='route-hold';root.dataset.phase=phase;resolve();}
+     else{showOrangeCurtainHold();phase='route-hold';root.dataset.phase=phase;settleCover();}
     };
     tick(st);
    });
@@ -266,8 +271,9 @@
   const coverMs=440,start=performance.now();
 
   return new Promise(resolve=>{
+   coverResolve=resolve;
    const tick=now=>{
-    if(phase!=='route-covering')return;
+    if(phase!=='route-covering'){settleCover();return;}
     const elapsed=Math.max(0,now-start);
     const t=Math.max(0,Math.min(1,elapsed/coverMs));
     const grow=Math.pow(t,2.3);
@@ -293,7 +299,7 @@
      zoomG.style.display='none';
      curtain.style.opacity='1';
      setLogoTransform(ROUTE_LOGO_SCALE,1);
-     resolve();
+     settleCover();
     }
    };
    tick(start);
@@ -312,7 +318,7 @@
    return;
   }
   ensureRouteLayer();
-  cancelAnimationFrame(frame);clearTimeout(timer);
+  cancelAnimationFrame(frame);clearTimeout(timer);settleCover();
   phase='route-revealing';root.dataset.phase=phase;
   root.style.background='transparent';
   const w=innerWidth,h=innerHeight;
@@ -380,7 +386,7 @@
 
  async function bootCover(){
   if(!root)mount();
-  cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(helmetGateTimer);
+  cancelAnimationFrame(frame);clearTimeout(timer);clearTimeout(helmetGateTimer);settleCover();
   mode='boot';root.dataset.mode='boot';
   if(routeLayer)routeLayer.style.display='none';
   if(logo){

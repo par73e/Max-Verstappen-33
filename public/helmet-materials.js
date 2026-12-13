@@ -7,7 +7,7 @@
    env, exposure and curve finish the offscreen pass. curve 'neutral' = Khronos PBR Neutral (default, no hue shift on
    the white paint), 'linear' = clamp only, 'aces' = ACES filmic. Only the homepage passes options.homeShell; the scene
    pages and the helmet pages keep their own lighting and .92 + ACES. */
-window.MV33_HOME_SHELL={metalness:.03,roughness:.16,clearcoat:1,clearcoatRoughness:.022,specularIntensity:1,ior:1.54,env:.88,normalScale:.85,exposure:.96,curve:'neutral'};
+window.MV33_HOME_SHELL={metalness:.03,roughness:.16,clearcoat:1,clearcoatRoughness:.028,specularIntensity:1,ior:1.54,env:.90,normalScale:.82,exposure:.96,curve:'neutral'};
 /* The homepage GLB only declares pbrMetallicRoughness, so GLTFLoader builds a MeshStandardMaterial and every clearcoat,
    iridescence and specular setting below was skipped. The engine exports its own class as window.MV33_THREE
    (scripts/build.py); the helmet pages register theirs before calling in (public/helmet-page.js). */
@@ -26,17 +26,16 @@ const mv33ToPhysicalMaterial=(src,options={})=>{
   if(src[key]!==undefined)material[key]=src[key];
  return material;
 };
-/* The lens mirrors the whole studio, white walls and floor included: seen three-quarters or from above, the sides of the
-   visor pick them up and go grey. Product photographers flag a set with black for this. The visor gets its own copy of the
-   studio map with everything below the softboxes crushed: walls and floor to 2 %, the halo around each softbox kept in
-   part (a smooth step from 1 to 4), the softboxes themselves untouched. The lens stays a dark mirror in every turn and the
-   streaks stay white. One copy per environment; the paint and the hardware keep the studio as it is. */
+/* Visor-only environment copy derived from the loaded studio HDRI (leaving the original HDRI untouched for shell and
+   hardware). We keep the dark center flag (walls/floor crushed to 2%) so the obsidian core stays deep black, then
+   convolve the existing softbox energy horizontally in equirectangular space (two circular box-blur scales) to add
+   directional studio falloff wings around each softbox, turning hard binary streaks into smooth mid-grey gradients. */
 const mv33VisorEnvironments=new Map();
 const mv33VisorEnvironment=environment=>{
  const {data,width,height}=environment?.image||{};
- if(!(data instanceof Uint16Array)||!environment.isDataTexture)return environment;
+ if(!(data instanceof Uint16Array)||!environment.isDataTexture||!width||!height)return environment;
  if(mv33VisorEnvironments.has(environment))return mv33VisorEnvironments.get(environment);
- const out=new Uint16Array(data.length),lo=1,hi=4,floor=.02,loFloat=1/16777216;
+ const out=new Uint16Array(data.length),lo=1.0,hi=4.0,floor=.02,loFloat=1/16777216;
  const word=new Uint32Array(1),float=new Float32Array(word.buffer);
  const read=u=>{const s=(u&0x8000)?-1:1,e=(u>>10)&31,m=u&1023;return e===31?0:e?s*Math.pow(2,e-15)*(1+m/1024):s*loFloat*m;};
  const write=v=>{
@@ -47,10 +46,41 @@ const mv33VisorEnvironment=environment=>{
   float[0]=v/Math.pow(2,e)-1;
   return ((e+15)<<10)+Math.min(1023,Math.round(float[0]*1024));
  };
- for(let i=0;i<data.length;i+=4){
-  const r=read(data[i]),g=read(data[i+1]),b=read(data[i+2]);
-  const x=Math.min(1,Math.max(0,(0.2126*r+0.7152*g+0.0722*b-lo)/(hi-lo))),k=floor+(1-floor)*x*x*(3-2*x);
-  out[i]=write(r*k);out[i+1]=write(g*k);out[i+2]=write(b*k);out[i+3]=data[i+3];
+ const blurRow=(src,dst,rad)=>{
+  const span=2*rad+1;
+  let sum=0;
+  for(let k=-rad;k<=rad;k++)sum+=src[(k+width)%width];
+  for(let x=0;x<width;x++){
+   dst[x]=sum/span;
+   sum+=src[(x+rad+1)%width]-src[(x-rad+width)%width];
+  }
+ };
+ const r1=Math.max(3,Math.round(width*0.020)),r2=Math.max(6,Math.round(width*0.048));
+ const rowR=new Float32Array(width),rowG=new Float32Array(width),rowB=new Float32Array(width);
+ const sb=new Float32Array(width),tmp=new Float32Array(width),b1=new Float32Array(width),b2=new Float32Array(width);
+ for(let y=0;y<height;y++){
+  const rowOff=y*width*4;
+  const v=(y+0.5)/height,pole=Math.sin(Math.PI*v);
+  for(let x=0;x<width;x++){
+   const i=rowOff+x*4;
+   const r=read(data[i]),g=read(data[i+1]),b=read(data[i+2]);
+   rowR[x]=r;rowG[x]=g;rowB[x]=b;
+   const lum=0.2126*r+0.7152*g+0.0722*b;
+   sb[x]=Math.min(12.0,Math.max(0,lum-1.2));
+  }
+  blurRow(sb,tmp,r1);blurRow(tmp,b1,r1);
+  blurRow(sb,tmp,r2);blurRow(tmp,b2,r2);
+  for(let x=0;x<width;x++){
+   const i=rowOff+x*4;
+   const r=rowR[x],g=rowG[x],b=rowB[x];
+   const lum=0.2126*r+0.7152*g+0.0722*b;
+   const t=Math.min(1,Math.max(0,(lum-lo)/(hi-lo))),k=floor+(1-floor)*t*t*(3-2*t);
+   const wing=(b1[x]*0.26+b2[x]*0.14)*pole*(1-t*0.72);
+   out[i]=write(r*k+wing*0.97);
+   out[i+1]=write(g*k+wing*0.99);
+   out[i+2]=write(b*k+wing*1.03);
+   out[i+3]=data[i+3];
+  }
  }
  const tex=new environment.constructor(out,width,height);
  for(const key of ['format','type','mapping','wrapS','wrapT','magFilter','minFilter','flipY','unpackAlignment','colorSpace','generateMipmaps','anisotropy'])tex[key]=environment[key];
@@ -98,25 +128,18 @@ window.mv33ApplyHelmetMaterial = (mesh, environment, edition='season-2023', opti
   material.normalScale?.set(.5,.5);
  }
  if(mesh.userData.sourceFit&&mesh.name==='glass'&&options.bannerTexture){
-  // Homepage: obsidian glass, a dielectric with a sharp clear coat and a restrained coating sheen. Scene pages keep
-  // the earlier grey tint.
+  // Homepage: dark smoked visor under clearcoat reflecting directional softbox wings from mv33VisorEnvironment.
   const home=options.homeShell===true;
   const tint=material.color.clone().setHex(home?0x04060b:0x0d111a);material.color.setHex(0xffffff);material.map=null;
-  // The homepage lens mirrors its own flagged copy of the studio (mv33VisorEnvironment), so it stays a dark mirror from pivot to pivot.
   if(home)material.envMap=mv33VisorEnvironment(environment);
-  // The studio map turned a little, so the visor mirrors two softboxes either side of a dark centre (the reference look);
-  // untilted, one broad softbox sits in the middle of the lens.
+  // Tilted slightly so two studio softboxes and their mid-grey falloff wings flank a deep obsidian center.
   material.envMapRotation?.set(7.5*Math.PI/180,-12.5*Math.PI/180,0);
-  material.envMapIntensity=home?1.65:1.5;material.roughness=material.roughnessMap?1.0:.06;material.metalness=home?0:.15;
-  if('clearcoat' in material){material.clearcoat=home?1.0:.8;material.clearcoatRoughness=home?.02:.04;}
-  // Dark absorbing layer under the coat: the lens keeps 60 % of a plain dielectric's own reflection, so the dim studio stays
-  // deep (dark half of the lens p50 14 instead of 18.7, gate 16) while the soft boxes keep their full streak (p95 248, gate 245).
-  if(home&&'specularIntensity' in material)material.specularIntensity=.6;
+  material.envMapIntensity=home?1.48:1.45;material.roughness=material.roughnessMap?1.0:.065;material.metalness=home?.14:.15;
+  if('clearcoat' in material){material.clearcoat=home?1.0:.8;material.clearcoatRoughness=home?.038:.045;}
+  if(home&&'specularIntensity' in material)material.specularIntensity=.90;
   if('iridescence' in material){material.iridescence=home?.22:.14;if(home){material.iridescenceIOR=1.38;material.iridescenceThicknessRange=[220,380];}}
-  // Without a roughness map the lens stays at 0.06 as before (scene pages). With the reference visor roughness the lens
-  // reads 0.05-0.12 and the tear-off strips, seal and pivots up to 0.19: the homepage maps it to 0.015-0.05 with no grey
-  // floor, the scene pages keep their floor. The ORACLE strip stays matte at 0.34.
-  const visRoughness=material.roughnessMap?(home?'clamp(roughnessFactor*0.26,0.015,0.24)':'clamp(0.045+roughnessFactor*0.22,0.045,0.24)'):'0.06';
+  // Homepage maps reference visor roughness to 0.03-0.24 so softbox shoulders blur smoothly; ORACLE strip stays matte (0.34).
+  const visRoughness=material.roughnessMap?(home?'clamp(0.030+roughnessFactor*0.30,0.030,0.24)':'clamp(0.045+roughnessFactor*0.22,0.045,0.24)'):'0.07';
   const image=options.bannerTexture;
   image.colorSpace='srgb';image.flipY=true;
   material.onBeforeCompile=shader=>{
@@ -135,15 +158,17 @@ window.mv33ApplyHelmetMaterial = (mesh, environment, edition='season-2023', opti
     // below the strip is gone. v = 1 - row / 280, so those rows map exactly onto the band; nothing red is ever sampled.
     vec2 bannerUv=vec2(0.5+mvAz*0.44,mix(0.24643,0.85714,clamp((mvPos.y-mvBottom)/(mvTop-mvBottom),0.0,1.0)));
     vec3 banner=texture2D(mvBanner,bannerUv).rgb;
-    diffuseColor.rgb=mix(mvTint,banner,mvBand);
-   `).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix('+(home?'0.0':'0.15')+',0.02,mvBand);')
-     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix('+visRoughness+',0.34,mvBand);')
+    float mvPivot=smoothstep(0.92,1.04,abs(mvAz))*smoothstep(-0.008,-0.002,mvPos.y)*(1.0-smoothstep(0.011,0.016,mvPos.y));
+    vec3 goldHinge=vec3(0.76,0.58,0.22);
+    diffuseColor.rgb=mix(mix(mvTint,banner,mvBand),goldHinge,mvPivot*0.85);
+   `).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nfloat mvAzM=atan(mvPos.x,max(mvPos.z,0.001));float mvPivotM=smoothstep(0.92,1.04,abs(mvAzM))*smoothstep(-0.008,-0.002,mvPos.y)*(1.0-smoothstep(0.011,0.016,mvPos.y));metalnessFactor=mix(mix('+(home?'0.14':'0.15')+',0.02,mvBand),0.84,mvPivotM);')
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat mvAzR=atan(mvPos.x,max(mvPos.z,0.001));float mvPivotR=smoothstep(0.92,1.04,abs(mvAzR))*smoothstep(-0.008,-0.002,mvPos.y)*(1.0-smoothstep(0.011,0.016,mvPos.y));roughnessFactor=mix(mix('+visRoughness+',0.34,mvBand),0.22,mvPivotR);')
      // The printed strip is matte: no clear coat and no coating sheen on it, and its own clear coat is blurred so the studio
      // soft boxes do not draw hard streaks across the print. The clearcoat and iridescence factors live in the physical
      // material struct, which this three.js release fills in lights_physical_fragment.
      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.0-mvBand*0.85;material.clearcoatRoughness=max(material.clearcoatRoughness,mvBand*0.45);\n#endif\n#ifdef USE_IRIDESCENCE\nmaterial.iridescence*=1.0-mvBand;\n#endif');
   };
-  material.customProgramCacheKey=()=> 'mv-source-fit-visor-black-5'+(home?'-home':'')+(material.roughnessMap?'-pbr':'');
+  material.customProgramCacheKey=()=> 'mv-source-fit-visor-black-10'+(home?'-home':'')+(material.roughnessMap?'-pbr':'');
  }
  // Retain full 360° 4K UV shell map + ultra-sharp vector front registration & chin vents.
  if(mesh.userData.sourceFit&&mesh.name==='helmet'){
@@ -272,14 +297,22 @@ const mv33SceneHelmet=(ctrl,model)=>{
  const loader=ctrl.gl.assets.textureLoader;
  const cache=window._mv33SceneHelmetTextures||(window._mv33SceneHelmetTextures={});
  if(sourceFit&&!cache.ready){
-  cache.frontArtworkReady={value:0};
+  cache.frontArtworkLoaded=false;
+  cache.frontArtworkWaiters=[];
   cache.bannerTexture=loader.load('/max/materials/season-2023-visor-banner.webp');
-  cache.frontArtwork=loader.load('/max/materials/season-2023-front-flat.png',()=>{cache.frontArtworkReady.value=1;});
+  cache.frontArtwork=loader.load('/max/materials/season-2023-front-flat.png',()=>{
+   cache.frontArtworkLoaded=true;
+   for(const u of cache.frontArtworkWaiters)if(u._mvActive!==false)u.value=1;
+   cache.frontArtworkWaiters.length=0;
+  });
   cache.roughnessMap=loader.load('/max/materials/source-fit/season-2023-roughness.webp',t=>{t.flipY=false;t.needsUpdate=true;});
   cache.metalnessMap=loader.load('/max/materials/source-fit/season-2023-metallic.webp',t=>{t.flipY=false;t.needsUpdate=true;});
   cache.zandvoortMap=loader.load('/max/materials/source-fit/zandvoort-2024-helmet.webp',t=>{t.colorSpace='srgb';t.flipY=false;t.needsUpdate=true;});
   cache.ready=true;
  }
+ const sceneFrontReady={value:cache.frontArtworkLoaded?1:0,_mvActive:true};
+ if(sourceFit&&!cache.frontArtworkLoaded&&cache.frontArtworkWaiters)cache.frontArtworkWaiters.push(sceneFrontReady);
+ ctrl._mv33FrontArtworkReady=sceneFrontReady;
  const baseHelmetMap=origHelmetMesh?.material?.map||null;
  const baseHelmetNormal=ctrl.gl.assets.textures?.helmet?.normal||origHelmetMesh?.material?.normalMap||null;
  const baseGlassNormal=ctrl.gl.assets.textures?.glass?.normal||origGlassMesh?.material?.normalMap||null;
@@ -310,7 +343,7 @@ const mv33SceneHelmet=(ctrl,model)=>{
     metalnessMap:(isShell&&sourceFit)?cache.metalnessMap:null,
     bannerTexture:sourceFit?cache.bannerTexture:null,
     frontArtwork:sourceFit?cache.frontArtwork:null,
-    frontArtworkReady:sourceFit?cache.frontArtworkReady:null
+    frontArtworkReady:sourceFit?sceneFrontReady:null
    });
   // Anisotropy on every map. A map that is still loading (the edition PBR channels) is marked by its own loader when
   // the image arrives: marking it now drew an empty texture and logged a warning per map.
@@ -329,13 +362,22 @@ const mv33SceneHelmet=(ctrl,model)=>{
  // Support 404 scene variant switcher ([data-gl-switcher]) swapping between 2023 Champion & 2024 Zandvoort Tribute liveries.
  if(ctrl.id==='not-found'&&typeof ctrl.translate==='function'&&!ctrl._mv33VariantBound){
   ctrl._mv33VariantBound=true;
+  ctrl._mv33VariantSeq=0;
+  ctrl._mv33VariantTimer=null;
   const origTranslate=ctrl.translate.bind(ctrl);
   ctrl.translate=function(variant){
    if(this.helmetMaterial&&baseHelmetMap){
+    if(this._mv33VariantTimer){clearTimeout(this._mv33VariantTimer);this._mv33VariantTimer=null;}
+    const seq=++this._mv33VariantSeq;
     const useZandvoort=(variant==='Dark'||variant==='Google')&&cache.zandvoortMap;
-    setTimeout(()=>{
+    this._mv33VariantTimer=setTimeout(()=>{
+     if(seq!==this._mv33VariantSeq)return;
+     this._mv33VariantTimer=null;
      this.helmetMaterial.map=useZandvoort?cache.zandvoortMap:baseHelmetMap;
-     if(cache.frontArtworkReady)cache.frontArtworkReady.value=useZandvoort?0:1;
+     if(this._mv33FrontArtworkReady){
+      this._mv33FrontArtworkReady._mvActive=!useZandvoort;
+      this._mv33FrontArtworkReady.value=useZandvoort?0:(cache.frontArtworkLoaded?1:0);
+     }
      this.helmetMaterial.needsUpdate=true;
     },850);
    }

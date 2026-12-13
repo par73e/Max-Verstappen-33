@@ -22,13 +22,22 @@
   const tr=window.mv33Transition;
   if(tr&&tr.phase&&tr.phase!=='complete'&&tr.phase!=='idle')return;
   window.closeNavigation?.();
-  if(tr?.routeCover)await tr.routeCover({handoff:true});
+  if(tr?.routeCover){
+   await tr.routeCover({handoff:true});
+   if(tr.phase&&tr.phase!=='route-hold'){
+    try{sessionStorage.removeItem('mv33:route-handoff');}catch{}
+    return;
+   }
+  }
   location.href=url.href;
  },true);
 
  window.addEventListener('pageshow',event=>{
-  if(event.persisted&&window.mv33Transition&&window.mv33Transition.phase!=='complete'){
-   window.mv33Transition.reveal();
+  if(event.persisted){
+   try{sessionStorage.removeItem('mv33:route-handoff');}catch{}
+   if(window.mv33Transition&&window.mv33Transition.phase!=='complete'){
+    window.mv33Transition.reveal();
+   }
   }
  });
 })();

@@ -5,12 +5,25 @@ import {OrbitControls} from '/vendor/three/OrbitControls.js';
 const edition=JSON.parse(document.getElementById('helmet-edition').textContent);
 await import(edition.materials);
 const media=matchMedia('(prefers-color-scheme: dark)');
-const icon=()=>document.getElementById('mv-favicon').href=media.matches?'/max/favicon-dark.svg':'/max/favicon-light.svg';icon();media.addEventListener('change',icon);
+const icon=()=>{const el=document.getElementById('mv-favicon');if(el)el.href=media.matches?'/max/favicon-dark.svg':'/max/favicon-light.svg';};icon();media.addEventListener('change',icon);
 const stage=document.querySelector('.model-stage'),canvas=document.getElementById('helmet-canvas'),status=document.getElementById('model-status');
 window.mvHelmetPage={state:'loading',errors:[]};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let readyDispatched=false;
+const notifyReady=()=>{if(readyDispatched)return;readyDispatched=true;window.dispatchEvent(new Event('mv33:helmet-page-ready'));};
+const enterFallback=error=>{
+ stage.classList.remove('model-ready');
+ stage.classList.add('model-failed');
+ if(status)status.textContent='三维预览未加载，显示原始摄影 / Showing the source photograph';
+ window.mvHelmetPage.errors.push(String(error));
+ window.mvHelmetPage.state='fallback';
+ notifyReady();
+ console.error(error);
+};
 try {
+ if(!canvas||(!window.WebGL2RenderingContext&&!window.WebGLRenderingContext))throw new Error('WebGL unavailable');
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();enterFallback('WebGL context lost');},{once:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(30,1,.001,5);
  const target=new THREE.Vector3(0,.004,0);camera.position.set(0,.012,.205);
@@ -23,8 +36,8 @@ try {
  const gltf=await new GLTFLoader().loadAsync(edition.model);const model=gltf.scene,group=new THREE.Group(),wire=new THREE.Group();group.add(model,wire);scene.add(group);
  const surfaceNormal=await new THREE.TextureLoader().loadAsync('/max/materials/shell-surface-normal.png');surfaceNormal.flipY=false;
  const meshes=[];model.traverse(o=>{if(o.isMesh)meshes.push(o)});
- // The edition materials upgrade a shell or visor to MeshPhysicalMaterial when this class is registered.
- window.MV33_THREE=Object.assign(window.MV33_THREE||{},{MeshPhysicalMaterial:THREE.MeshPhysicalMaterial});
+ // Standalone 3D page owns the sole Three.js runtime; expose MeshPhysicalMaterial for helmet-materials.js without colliding with engine.js.
+ window.MV33_THREE=Object.freeze({MeshPhysicalMaterial:THREE.MeshPhysicalMaterial,source:'helmet-page'});
  meshes.forEach(mesh=>{
   window.mv33ApplyHelmetMaterial(mesh,environment,edition.id);
   if(mesh.name==='helmet'){mesh.material.normalMap=surfaceNormal;mesh.material.normalScale.set(.55,.55);}
@@ -49,5 +62,5 @@ try {
  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));view({front:0,left:-Math.PI/3,right:Math.PI/3,back:Math.PI}[button.dataset.view]);}));
  document.getElementById('wireframe').addEventListener('click',e=>{wireMode=!wireMode;model.visible=!wireMode;wire.visible=wireMode;needsRender=true;e.currentTarget.setAttribute('aria-pressed',String(wireMode));});
  canvas.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home'].includes(event.key)){event.preventDefault();view(event.key==='Home'?0:controls.getAzimuthalAngle()+(event.key==='ArrowLeft'?-.2:.2));}});
- stage.classList.add('model-ready');window.mvHelmetPage={state:'ready',edition:edition.id,model,wire,renderer,camera,controls,errors:[]};window.dispatchEvent(new Event('mv33:helmet-page-ready'));requestAnimationFrame(frame);
-} catch(error){stage.classList.add('model-failed');status.textContent='三维预览未加载，显示原始摄影 / Showing the source photograph';window.mvHelmetPage.errors.push(String(error));window.mvHelmetPage.state='fallback';window.dispatchEvent(new Event('mv33:helmet-page-ready'));console.error(error);}
+ stage.classList.add('model-ready');window.mvHelmetPage={state:'ready',edition:edition.id,model,wire,renderer,camera,controls,errors:[]};notifyReady();requestAnimationFrame(frame);
+} catch(error){enterFallback(error);}

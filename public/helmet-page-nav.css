@@ -1,0 +1,32 @@
+/* Standalone navigation drawer & controls for interactive 3D helmet detail pages (zero engine.js). */
+.edition-nav-actions{display:flex;align-items:center;gap:18px}
+.edition-back-link{font-size:12px;font-weight:750;letter-spacing:.03em;color:var(--ink);padding:8px 0}
+.edition-back-link:hover{color:var(--orange)}
+.edition-menu-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font-size:11px;font-weight:750;letter-spacing:.08em;transition:background-color .2s,color .2s,border-color .2s}
+.edition-menu-btn:hover,.edition-menu-btn[aria-expanded=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.edition-menu-bars{display:inline-flex;flex-direction:column;gap:4px;width:14px}
+.edition-menu-bars span{display:block;height:1.5px;width:100%;background:currentColor;transition:transform .2s,opacity .2s}
+.edition-menu-btn[aria-expanded=true] .edition-menu-bars span:first-child{transform:translateY(2.75px) rotate(45deg)}
+.edition-menu-btn[aria-expanded=true] .edition-menu-bars span:last-child{transform:translateY(-2.75px) rotate(-45deg)}
+.edition-menu-drawer{position:fixed;inset:0;z-index:80;background:rgba(16,27,48,.96);color:#f4f6fa;display:flex;flex-direction:column;justify-content:space-between;padding:28px 6vw 40px;overflow-y:auto}
+.edition-menu-drawer[hidden]{display:none}
+.edition-menu-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.edition-menu-top .edition-brand{color:#f4f6fa}
+.edition-menu-close{padding:10px 16px;border:1px solid rgba(244,246,250,.35);border-radius:999px;background:transparent;color:#f4f6fa;font-size:11px;font-weight:750;letter-spacing:.08em}
+.edition-menu-close:hover{border-color:#ef6b19;color:#ef6b19}
+.edition-menu-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:40px 6vw;align-items:end;margin:auto 0;padding:36px 0}
+.edition-menu-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.edition-menu-list a{display:inline-flex;align-items:baseline;gap:14px;font-size:clamp(30px,4.4vw,60px);font-weight:750;letter-spacing:-.04em;line-height:1.05;color:#f4f6fa;transition:color .2s,transform .2s}
+.edition-menu-list a:hover{color:#ef6b19;transform:translateX(6px)}
+.edition-menu-list a span{font-size:12px;font-weight:500;letter-spacing:.04em;color:#a6b6cb}
+.edition-menu-meta{border-left:1px solid #344865;padding-left:28px;display:flex;flex-direction:column;gap:20px}
+.edition-menu-eyebrow{margin:0;font-size:10px;font-weight:750;letter-spacing:.12em;color:#ef6b19}
+.edition-menu-editions{display:flex;flex-direction:column;gap:10px}
+.edition-menu-editions a{font-size:16px;font-weight:650;color:#d8e1ed}
+.edition-menu-editions a[aria-current=page]{color:#ef6b19}
+.edition-menu-editions a:hover{color:#ffffff}
+.edition-menu-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;border-top:1px solid #344865;padding-top:20px;font-size:11px;color:#a6b6cb}
+.edition-menu-foot a{text-decoration:underline;text-underline-offset:3px}
+.edition-menu-foot a:hover{color:#f4f6fa}
+body.edition-menu-open{overflow:hidden}
+@media(max-width:900px){.edition-nav-actions{gap:10px}.edition-back-link{display:none}.edition-menu-grid{grid-template-columns:1fr}.edition-menu-meta{border-left:0;border-top:1px solid #344865;padding-left:0;padding-top:20px}}

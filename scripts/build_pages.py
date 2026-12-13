@@ -1,14 +1,20 @@
 """Adapt retained page DOMs; keep source hooks for the original page controllers."""
-import copy, hashlib, html, json, re, urllib.parse, urllib.request
+import copy, hashlib, html, json, re, urllib.parse
 from pathlib import Path
 from datetime import date
 from bs4 import BeautifulSoup, NavigableString, Comment
 from PIL import Image
+from season import (
+ load_season_state, load_results, load_qualifying, ordinal,
+ apply_track_visualiser_defaults, apply_countdown_or_recap, apply_on_track_season,
+)
 from theme import theme_colors
+from web_media import web_image
 ROOT=Path(__file__).resolve().parents[1];PUBLIC=ROOT/'public'
 assets=json.loads((ROOT/'max-assets.json').read_text());bio=json.loads((ROOT/'content/max.json').read_text())
+SEASON=load_season_state(ROOT)
 home=BeautifulSoup((PUBLIC/'index.html').read_text(),'html.parser')
-photos=assets['photos'];sources=json.loads((ROOT/'reference/pages/resources.json').read_text()) if (ROOT/'reference/pages/resources.json').exists() else {}
+photos=assets['photos']
 
 def clean_markup(markup):return '\n'.join(line.expandtabs(2).rstrip() for line in markup.splitlines())+'\n'
 def fragment(markup):return BeautifulSoup(markup,'html.parser')
@@ -16,17 +22,13 @@ def sethtml(el,markup):
  if el:el.clear();el.append(fragment(markup))
 def text(el,value):
  if el:el.clear();el.append(str(value))
-def ordinal(n):return str(n)+('th' if 10<int(n)%100<14 else {1:'st',2:'nd',3:'rd'}.get(int(n)%10,'th'))
-def results(year):
- path=ROOT/f'content/results-{year}.json'
- return json.loads(path.read_text())['MRData']['RaceTable']['Races'] if path.exists() else []
+def results(year):return load_results(year,ROOT)
 def local(url):
  if 'plugins/Basic/assets/placeholder' in url:return '/max/mv-orange.svg'
  if not url.startswith(('https://cdn.prod.website-files.com/','https://d3e54v103j8qbb.cloudfront.net/')):return url
  name=urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit('/',1)[-1]);p=PUBLIC/'reference'/name
  if not p.exists():
-  try:p.write_bytes(urllib.request.urlopen(url,timeout=20).read());sources[str(p.relative_to(ROOT))]=url
-  except Exception as e:print('Missing reference resource',url,e);return url
+  raise FileNotFoundError(f'Missing local reference resource for offline build: {p} (from {url})')
  if name.endswith('.svg'):
   themed=PUBLIC/'theme-vectors'/name;themed.parent.mkdir(exist_ok=True);themed.write_text(theme_colors(p.read_text()));return '/theme-vectors/'+urllib.parse.quote(name)
  return '/reference/'+urllib.parse.quote(name)
@@ -183,9 +185,9 @@ PARTNERSHIPS_POOL=[
  '/max/curated/off-kart-00.jpg','/max/curated/celebration-lv-01.jpg',
 ]
 ROUTE_META={
- 'on-track':('On Track — Max Verstappen · MV33','Max Verstappen Formula 1 career statistics (2015–2026): 4 World Titles, 75 Wins, 140 Podiums, 51 Pole Positions, and 2026 season highlights.'),
+ 'on-track':('On Track — Max Verstappen · MV33',SEASON['on_track_desc']),
  'off-track':('Off Track — Max Verstappen · MV33','Away from the Formula 1 paddock: Max Verstappen in karting, GT3 endurance, sim racing, and trackside life with the Orange Army.'),
- 'calendar':('Calendar — Max Verstappen · MV33','2026 Formula 1 race calendar, circuit visualiser, live countdown to Qatar GP, and Max Verstappen’s 2015–2026 race archive.'),
+ 'calendar':('Calendar — Max Verstappen · MV33',SEASON['calendar_desc']),
  'partnerships':('Racing Worlds — Max Verstappen · MV33','Explore Max Verstappen’s racing worlds: Oracle Red Bull Racing with Ford Powertrains, Verstappen.com Racing GT3, and Verstappen Sim Racing.'),
  'helmets':('Helmet Archive — Max Verstappen · MV33','Twelve iconic Max Verstappen helmet designs from 2015 to 2026, including interactive 3D reconstructions and multi-angle photography.'),
  'legal/privacy-policy':('Privacy — Max Verstappen · MV33','Privacy note for MV33, an independent non-commercial Max Verstappen fan frontend study.'),
@@ -198,10 +200,10 @@ def adapt_view(view,photo_pool=None):
  for selector in ['.is-footer','.home-helmets','.is-callout-socials']:
   old=view.select_one(selector);shared=home.select_one(selector)
   if old and shared:old.replace_with(copy.deepcopy(shared))
- shared={img.get('src') for img in view.select('img[src^="/max/"]')}
+ shared_stems={Path(img.get('src','')).stem for img in view.select('img[src^="/max/"]')}
  # Each narrative slot gets its own photograph; avoid the known alternate
  # exports of the same shot and images already present in shared sections.
- pool_list=list(photo_pool) if photo_pool else [p['path'] for i,p in enumerate(photos) if i not in [3,9,16,25] and p['path'] not in shared]
+ pool_list=list(photo_pool) if photo_pool else [p['path'] for i,p in enumerate(photos) if i not in [3,9,16,25] and Path(p['path']).stem not in shared_stems]
  pool_idx=0;brand_idx=0
  for i,img in enumerate(view.select('img')):
   src=img.get('src','');classes=' '.join(img.get('class',[]))
@@ -220,7 +222,8 @@ def adapt_view(view,photo_pool=None):
    img['src']=f'/max/brands/{slug}-dark.svg';img['alt']=label
   elif 'blobs_footer' in src:img['src']='/max/footer-pattern.svg'
   elif any(k in classes for k in ['off-t-hero-scroll','is-horizontal-scroll','is-visor-scroll','is-clip-fix','f1-highlight-img','is-otot-home-end','is-highlight-mouse']):
-   img['src']=pool_list[pool_idx%len(pool_list)];pool_idx+=1;img['alt']='Max Verstappen · Racing archive'
+   picked=pool_list[pool_idx%len(pool_list)];pool_idx+=1
+   img['src']=web_image(picked,max_width=1920 if '-3840.webp' in picked else None);img['decoding']='async';img['alt']='Max Verstappen · Racing archive'
   else:img['src']=local(src)
   img.attrs.pop('srcset',None);img.attrs.pop('sizes',None)
  for el in view.find_all():
@@ -265,25 +268,9 @@ def adapt_view(view,photo_pool=None):
   cid=cid_el.get_text(strip=True).lower() if cid_el else ''
   fc_el=row.select_one('[data-cal-list="first-competed-date"]')
   if fc_el:text(fc_el,MAX_FIRST_COMPETED.get(cid,'2015'))
- # Sync static Track Visualiser fallback card to Round 22 Qatar GP (Lusail) so zero Silverstone/2019 placeholder flashes.
- tv=view.select_one('[data-cal-track-wrap]')
- if tv:
-  tv_defaults={
-   'date-from-to-num':'27-29','date-from-to-month':'Nov',
-   'circuit-lap-length':'5.419','first-competed-date':'2021',
-   'circuit-distance':'308.883','circuit-lap-amount':'57',
-   'circuit-name':'Lusail','prac1-date':'27 Nov','prac1-time':'13:30',
-   'prac2-date':'27 Nov','prac2-time':'17:00','prac3-date':'28 Nov','prac3-time':'14:30',
-   'qual-date':'28 Nov','qual-time':'18:00','race-date':'29 Nov','race-time':'16:00',
-  }
-  for key,val in tv_defaults.items():
-   for el in tv.select(f'[data-cal-target="{key}"]'):text(el,val)
-  for el in tv.select('.calendar-rich-text'):text(el,'Max first raced at Lusail in 2021 and returns for Round 22 of the 2026 Formula 1 season.')
- # Sync countdown sections to Next Race: Round 22 Qatar GP (29/11/2026 16:00).
- for cw in view.select('[data-countdown-wrap]'):
-  for c in cw.select('canvas[data-rive-input-track]'):c['data-rive-input-track']='lusail'
-  for node in list(cw.find_all(string=True)):
-   if '22/11/2026' in str(node):node.replace_with('29/11/2026 16:00')
+ # Sync static Track Visualiser fallback card and countdown/recap section from single-source season state.
+ apply_track_visualiser_defaults(view,SEASON,country_flags=COUNTRY_FLAGS)
+ apply_countdown_or_recap(view,SEASON)
  for el in view.select('[data-cal-item] .calendar-rich-text'):text(el,'Explore this circuit and its place on the Formula 1 calendar.')
  for el in view.select('.horizontal-item-text'):
   if any(term in el.get_text() for term in ['Lego','Sawaya','replica','photography','green']):text(el,'Precision. Competition. A shared passion for racing, on the track and beyond.')
@@ -333,7 +320,7 @@ def render(route,view,source=None,out_path=None,custom_title=None,custom_desc=No
  path=out_path if out_path else PUBLIC/route/'index.html'
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(clean_markup(theme_colors(str(page))))
 
-standing_2026=json.loads((ROOT/'content/standings-2026.json').read_text())['MRData']['StandingsTable']['StandingsLists'][0]['DriverStandings'][0]
+standing_2026=SEASON['standing']
 
 for route in ['on-track','off-track','calendar']:
  source=BeautifulSoup((ROOT/'reference/pages'/f'{route}.html').read_text(),'html.parser')
@@ -341,63 +328,29 @@ for route in ['on-track','off-track','calendar']:
  view=adapt_view(copy.deepcopy(source.select_one('[data-taxi-view]')),photo_pool=pool)
  if route=='on-track':
   sethtml(view.select_one('.on-t-hero-stats-para-w h2'),'From a Formula 1 debut in 2015 to four consecutive world titles. Max Verstappen keeps <span class="text-body-lg-brier c-lime">chasing the limit</span>.')
-  # Unified 2015–2026 career totals through Round 21 (2026 Las Vegas GP, 2026-11-25).
-  rs=[r for y in range(2015,2027) for r in results(y)]
-  podiums=sum(int(r['Results'][0]['position'])<=3 for r in rs)
-  wins=sum(r['Results'][0]['position']=='1' for r in rs)
-  poles=sum(r['Results'][0].get('grid')=='1' for r in rs)
-  fls=sum(r['Results'][0].get('FastestLap',{}).get('rank')=='1' for r in rs)
+  # Unified 2015–2026 career totals derived from content/results-*.json via scripts/season.py.
+  career=SEASON['career']
+  podiums,wins,poles,fls=career['podiums'],career['wins'],career['poles'],career['fastest_laps']
   wrap=view.select_one('[data-podium="wrap"]');first=wrap.select_one('.w-dyn-item') if wrap else None
   if first:
    for n in first.find_all(string=re.compile(r'^\d+$')):n.replace_with(str(podiums))
   stats=view.select('.f1-car-stats-item')
   if len(stats)>1:text(stats[1].select_one('h3'),'POLE POSITIONS')
   if len(stats)>2:text(stats[2].select('h3')[0],'world titles')
-  values=[wins,poles,4,0,fls]
+  values=[wins,poles,career['titles'],0,fls]
   for el,value in zip(view.select('[data-car-counter="digit"]'),values):text(el,value)
   if len(stats)>2:
    for el in stats[2].select('.f1-car-stat-label-w'):el.decompose()
-  sethtml(view.select_one('.on-t-career'),'F1 CAREER<br><span class="text-title-lg-brier c-grey-on-track">2015–2026</span>')
-  # Sync Hero Previous (R21 Las Vegas 1st) & Next (R22 Qatar 27-29 Nov).
-  prev_sec=view.select_one('.on-t-hero-stats-ui-sec')
-  if prev_sec:
-   for c in prev_sec.select('canvas[data-rive-input-track]'):c['data-rive-input-track']='las-vegas'
-   for node in list(prev_sec.find_all(string=True)):
-    if str(node).strip()=='Brazil':node.replace_with('Las Vegas')
-   for el in prev_sec.select('.on-t-hero-stats-ui-sec1-row.is-2 [data-text-format="position"]'):
-    text(el,ordinal(results(2026)[-1]['Results'][0]['position']))
-  next_box=view.select_one('.on-t-hero-stats-ui-box1-w')
-  if next_box:
-   for node in list(next_box.find_all(string=True)):
-    s=str(node).strip()
-    if s=='21':node.replace_with('22')
-    elif s=='Las Vegas':node.replace_with('Qatar')
-    elif s=='19-21':node.replace_with('27-29')
-   for img in next_box.select('.flag-w img'):
-    img['src']=COUNTRY_FLAGS['Qatar'];img['alt']='Qatar'
-   for c in next_box.select('canvas[data-rive-input-track]'):c['data-rive-input-track']='lusail'
-  # Fix P0-1: Sync On Track upcoming schedule Standing (2nd, never Lando's 6th) and Round (22).
-  sched_hdr=view.select_one('.calendar-schedule-standings-w')
-  if sched_hdr:
-   nums=sched_hdr.select('.text-on-t-stat-label-major')
-   if len(nums)>=1:
-    text(nums[0],standing_2026['position'])
-    suffix=nums[0].find_parent(class_='f1-highlight-grid-item-text-layout')
-    if suffix:
-     for el in suffix.select('.text-on-t-stat-label-sm'):text(el,ordinal(standing_2026['position'])[len(standing_2026['position']):])
-   if len(nums)>=2:
-    text(nums[1],'22')
-  # Remove completed Round 21 (Las Vegas) from upcoming schedule list on On Track.
-  for row in list(view.select('[data-cal-item].is-schedule')):
-   rnd=row.select_one('[data-text-format="round"]')
-   if rnd and rnd.get_text(strip=True)=='21':row.decompose()
+  sethtml(view.select_one('.on-t-career'),f'F1 CAREER<br><span class="text-title-lg-brier c-grey-on-track">2015–{SEASON["year"]}</span>')
+  # Sync Hero Previous / Finale cards, standings header, and remove completed rounds from schedule list.
+  apply_on_track_season(view,COUNTRY_FLAGS,SEASON)
   # Full 2015–2026 season standings & podiums table.
   years=view.select_one('.f1-car-stat-past-v2-grid-w');template=copy.deepcopy(years.select_one('[data-stat-item]'));years.clear()
-  standings={2026:2,2025:2,2024:1,2023:1,2022:1,2021:1,2020:3,2019:3,2018:4,2017:6,2016:5,2015:12}
-  for year in range(2026,2014,-1):
+  standings=SEASON['standings_by_year']
+  for year in range(SEASON['year'],2014,-1):
    row=copy.deepcopy(template);cells=row.select('.f1-car-stat-past-v2-grid-inner');text(cells[0],year);text(cells[1],ordinal(standings[year]));text(cells[2],sum(int(r['Results'][0]['position'])<=3 for r in results(year)));years.append(row)
   for el in view.select('.title-para-w p'):
-   if 'seven seasons' in el.get_text():text(el,'A selection of Max’s most recent Formula 1 victories. Career totals and season results cover 2015–2026 (through Round 21, Las Vegas).')
+   if 'seven seasons' in el.get_text():text(el,SEASON['highlights_caption'])
   # Latest 7 victories across 2026 & 2025 with clean cells (no hidden +0.895s / stray "- s" residue).
   recent_wins=[r for y in (2026,2025) for r in reversed(results(y)) if r['Results'][0]['position']=='1']
   for row,r in zip(view.select('.f1-highlight-grid.is-highlights'),recent_wins):
@@ -453,21 +406,31 @@ for route in ['on-track','off-track','calendar']:
   for i,q in enumerate(view.select('.horizontal-item-text')):
    text(q,quotes[i%len(quotes)])
  elif route=='calendar':
-  # Bind the 2026-11-25 Max snapshot (through Round 21 Las Vegas GP) to the reference hooks.
+  # Update Calendar hero heading & signature layout for completed-season recap (no "Upcoming" or signature overlap).
+  cal_hero=view.select_one('.is-calendar-hero')
+  if cal_hero:
+   cal_hero['data-nav-theme-target']='light'
+   h1=cal_hero.select_one('h1')
+   if h1 and SEASON['is_completed']:
+    sethtml(h1,f'{SEASON["year"]} Season<br><span class="text-impact-lg-brier c-grey-on-track">recap &amp; results</span>')
+   sig_wrap=cal_hero.select_one('.calendar-hero-rive-w')
+   if sig_wrap:
+    sig_wrap['style']='position:relative;inset:auto;transform:none;margin:1.25rem auto 0;max-width:11rem;'
+  # Bind verified 2026 Max results snapshot from single-source content/ JSONs to the reference hooks.
   current={r['round']:r for r in results(2026)}
-  qualifying={r['round']:r['QualifyingResults'][0] for r in json.loads((ROOT/'content/qualifying-2026.json').read_text())['MRData']['RaceTable']['Races']}
-  # Rounds with a result in the snapshot move from the schedule list to the results table (Round 21 Las Vegas GP).
+  qualifying=load_qualifying(2026,ROOT)
+  # Rounds with a result in the snapshot move from the schedule list to the results table.
   promote_completed_rounds(view,current)
   header=view.select_one('.is-on-t-calendar')
   if header:
    nums=header.select('.text-on-t-stat-label-major')
    if nums:
-    text(nums[0],standing_2026['position'])
+    text(nums[0],standing_2026['positionText'])
     suffix=nums[0].find_parent(class_='f1-highlight-grid-item-text-layout')
     if suffix:
-     for el in suffix.select('.text-on-t-stat-label-sm'):text(el,ordinal(standing_2026['position'])[len(standing_2026['position']):])
+     for el in suffix.select('.text-on-t-stat-label-sm'):text(el,standing_2026['ordinal'][len(standing_2026['positionText']):])
    if len(nums)>=2:
-    text(nums[1],'22')
+    text(nums[1],str(standing_2026['round']))
   for row in view.select('[data-cal-item]'):
    rnd=row.select_one('[data-text-format="round"]')
    rnd_val=rnd.get_text(strip=True) if rnd else ''
@@ -614,22 +577,12 @@ view.append(copy.deepcopy(home.select_one('.home-helmets')));view.append(copy.de
 
 for route,title,body in [('legal/privacy-policy','Privacy','<p>This independent fan study has no account system, checkout or newsletter subscription. It serves local fonts and media. External links open services with their own privacy policies.</p><p>本网站为独立车迷练习，没有账户、结账或邮件订阅系统。外部网站适用其各自的隐私政策。</p>'),('legal/terms-conditions','About & Credits','<p>MV33 is an unofficial, non-commercial Max Verstappen frontend study. It is not affiliated with Max Verstappen, Red Bull Racing or Formula 1.</p><p>Interface structure and animation reference: Lando Norris / OFF+BRAND. Photography: the credited F1, Verstappen and Red Bull sources. Helmet model “<a href="https://skfb.ly/pEDBZ" target="_blank" rel="noopener noreferrer">Helmet Redbull - Max Verstappen</a>” by Maubian / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>: the standalone edition pages (/helmets/season-2023/, /helmets/zandvoort-2024/) use the author’s mesh with UVs and liveries reconstructed from the credited photographs. The homepage hero and the scroll scenes (On Track, 404) show OFF+BRAND reference geometry (the reference site’s helmet-21.glb) with Max’s 2023 livery reconstructed from the credited photographs into its UVs; it is an approximation, not an official scan.</p><p><a href="/assets.html">Explore the full asset library and source credits ↗</a></p>')]:
  source=BeautifulSoup((ROOT/'reference/pages/legal-terms-conditions.html').read_text(),'html.parser');view=copy.deepcopy(source.select_one('[data-taxi-view]'));section=view.select_one('section');section.clear();section.append(fragment(f'<div class="c"><div class="legal-rich-text w-richtext"><h1>{title}</h1>{body}</div></div>'));view.select_one('.is-footer').replace_with(copy.deepcopy(home.select_one('.is-footer')));render(route,view,source)
-(ROOT/'reference/pages/resources.json').write_text(json.dumps(sources,indent=2))
-
-# Interactive 3D detail pages share the source navigation, full-screen menu and ending scene.
+# Interactive 3D detail pages are built standalone by scripts/build_helmet_pages.py (zero engine.js, single Three.js).
 INTERACTIVE_3D_EDITIONS={'season-2023','zandvoort-2024'}
 for edition in sorted(INTERACTIVE_3D_EDITIONS):
- detail=BeautifulSoup((PUBLIC/'helmets'/edition/'index.html').read_text(),'html.parser')
- view=fragment('<div data-taxi-view data-page="partnerships" class="taxi-w mv-edition-page" data-nav-theme-target="dark"></div>').div
- for child in list(detail.main.children):view.append(copy.deepcopy(child))
- view.append(copy.deepcopy(home.select_one('.is-footer')))
- render('helmets/'+edition,view,custom_title=detail.title.string,custom_desc=f'{detail.title.string} — Interactive 3D helmet showcase and official photography.')
- dest=PUBLIC/'helmets'/edition/'index.html';page=BeautifulSoup(dest.read_text(),'html.parser')
- for link in detail.select('link[rel=stylesheet]'):page.head.append(copy.deepcopy(link))
- page.head.append(copy.deepcopy(detail.select_one('script[type=importmap]')))
- for script in detail.select('#helmet-edition,script[type=module]'):page.body.append(copy.deepcopy(script))
- page.title.string=detail.title.string
- dest.write_text(clean_markup(str(page)))
+ standalone_dest=PUBLIC/'helmets'/edition/'index.html'
+ if not standalone_dest.exists():
+  raise FileNotFoundError(f'Missing standalone 3D helmet page (run build_helmet_pages.py first): {standalone_dest}')
 
 # Generate photo detail pages for all other documented editions in helmet-archive.json.
 archive_cards=json.loads((ROOT/'content/helmet-archive.json').read_text())

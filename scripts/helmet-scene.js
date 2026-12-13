@@ -30,9 +30,22 @@ window.mv33HelmetModel=(assets,family)=>{
     },undefined,error=>{delete waits[key];reject(error);});
   }));
 };
+// Scroll scenes (On Track y9, 404 x9) always display the reconstructed reference shell, even when the visit started on ?helmet=artist.
+window.mv33EnsureSceneHelmet=(ctrl)=>{
+  if(!ctrl||!ctrl.helmet||!ctrl.gl?.assets)return Promise.resolve();
+  if(window.mv33HelmetFamily(ctrl.helmet)==='reference')return Promise.resolve(ctrl.gl.assets.models?.helmet);
+  return window.mv33HelmetModel(ctrl.gl.assets,'reference').then(model=>{
+    if(ctrl._disposed||!model?.scene||!ctrl.helmet)return null;
+    ctrl.helmet.traverse(mesh=>{if(!mesh.isMesh)return;if(mesh.geometry?.userData?.warped)mesh.geometry.dispose();mesh.material?.dispose?.();});
+    ctrl.helmet.clear();
+    for(const child of model.scene.children)ctrl.helmet.add(child.clone(true));
+    window.mv33ApplySceneHelmet?.(ctrl);
+    return model;
+  },error=>{window.mv33Errors?.push('Scene helmet failed to load (reference): '+error);return null;});
+};
 class F9 {
   constructor(settings) {
-    this.gl = new RQ(); this.settings = settings;this.surfaceRevision=0;this.draws=0;
+    this.gl = new RQ(); this.settings = settings;this.surfaceRevision=0;this.draws=0;this.disposed=false;this._ownedTextures=new Set();
     // A homepage names its helmet by its own parameter, or by the page the visit started on: the navigation links carry none,
     // so a visit opened with ?helmet=artist keeps that helmet when it comes back home through Taxi.
     const asked=new URLSearchParams(location.search).get('helmet')||window.mv33HelmetBootParam,want=asked==='artist'?'artist':'reference';
@@ -56,7 +69,7 @@ class F9 {
     this.wireframeMeshMaterial = new fQ({wireframe: true, transparent: true,
       uniforms: {uTime: new YA(0), uOpacity: new YA(1)},
       vertexShader: 'varying vec3 vPosition;void main(){vPosition=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-      fragmentShader: 'varying vec3 vPosition;uniform float uTime;uniform float uOpacity;void main(){float phase=-vPosition.y*10.0-uTime;float band=fract(phase);float edge=max(fwidth(phase),0.002);float scan=pow(band,4.0)*smoothstep(0.0,edge,1.0-band)*0.08;gl_FragColor=vec4(vec3(0.0),scan*uOpacity);}'
+      fragmentShader: 'varying vec3 vPosition;uniform float uTime;uniform float uOpacity;void main(){float phase=-vPosition.y*10.0-uTime;float band=fract(phase);float edge=max(fwidth(phase),0.002);float scan=pow(band,4.0)*smoothstep(0.0,edge,1.0-band)*0.1;float base=0.045;gl_FragColor=vec4(vec3(0.063,0.106,0.188),(base+scan)*uOpacity);}'
     });
     this.wireframeMesh = new OQ(this.wireframeGeometry(), this.wireframeMeshMaterial);
     this.wireframeMesh.position.copy(this.instance.position);
@@ -64,23 +77,24 @@ class F9 {
     this.settings.scene.add(this.wireframeMesh);
     window.mv33Helmet = {instance: this.instance, wireframe: this.wireframeMesh, source: this.credit()};
     if(pending)
-      window.mv33HelmetModel(this.gl.assets,want).then(model=>{this.exchange(model.scene);this.dress();},error=>window.mv33Errors?.push('Helmet failed to load ('+want+'): '+error));
+      window.mv33HelmetModel(this.gl.assets,want).then(model=>{if(this.disposed)return;this.exchange(model.scene);this.dress();},error=>window.mv33Errors?.push('Helmet failed to load ('+want+'): '+error));
   }
   credit(){
     return this.sourceFit?'OFF+BRAND reference geometry / Max 2023 reconstructed livery':'Maubian / CC BY 4.0';
   }
   sourceFitMaps(deferred){
-    if(!this.sourceFit||this.shellMaps||deferred)return;
+    if(!this.sourceFit||this.shellMaps||deferred||this.disposed)return;
+    const own=tex=>{if(tex)this._ownedTextures.add(tex);return tex;};
     // Visor banner: rows 1130..1410 of the 2250x3000 photograph, cropped offline (public/helmet-materials.js maps v onto them).
-    this.bannerTexture=this.gl.assets.textureLoader.load('/max/materials/season-2023-visor-banner.webp',()=>{this.surfaceRevision++;});
+    this.bannerTexture=own(this.gl.assets.textureLoader.load('/max/materials/season-2023-visor-banner.webp',t=>{if(this.disposed){t.dispose();return;}this.surfaceRevision++;}));
     // Homepage shell PBR channels (scripts/build_home_shell_pbr.py): paint, gold sun and rubber in the model's UV layout, so no vertical flip.
     const shellMap=url=>{
-      const texture=this.gl.assets.textureLoader.load(url,()=>{this.surfaceRevision++;},undefined,()=>{window.mv33Errors?.push('Shell map failed to load: '+url);});
+      const texture=own(this.gl.assets.textureLoader.load(url,t=>{if(this.disposed){t.dispose();return;}this.surfaceRevision++;},undefined,()=>{window.mv33Errors?.push('Shell map failed to load: '+url);}));
       texture.flipY=false;texture.anisotropy=Math.min(8,this.gl.renderer.instance.capabilities.getMaxAnisotropy());return texture;
     };
     this.shellMaps={metalness:shellMap('/max/materials/source-fit/season-2023-home-metallic.webp'),roughness:shellMap('/max/materials/source-fit/season-2023-home-roughness.webp')};
     this.frontArtworkReady={value:0};
-    this.frontArtwork=this.gl.assets.textureLoader.load('/max/materials/season-2023-front-flat.png',()=>{this.frontArtworkReady.value=1;this.surfaceRevision++;},undefined,()=>{window.mv33Errors?.push('Front artwork failed to load');});
+    this.frontArtwork=own(this.gl.assets.textureLoader.load('/max/materials/season-2023-front-flat.png',t=>{if(this.disposed){t.dispose();return;}this.frontArtworkReady.value=1;this.surfaceRevision++;},undefined,()=>{window.mv33Errors?.push('Front artwork failed to load');}));
   }
   dress(deferred){
     // Maps, materials and wireframe of the meshes in the instance: for the model that is loaded, and again after a changeover.
@@ -118,6 +132,10 @@ class F9 {
         }
         position.needsUpdate=true;mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere();
       }
+      if(this.sourceFit&&mesh.name==='plastic'){
+        mesh.material=new rC({transparent:true,opacity:.25,matcap:this.gl.assets.textures.plastic.matcap,side:hB,depthWrite:false});
+        continue;
+      }
       // Homepage shell: the clear-coat recipe with the reference 4K normal that is already loaded for this geometry, the home
       // PBR channels on the shell and the reference visor roughness (lens, tear-off strips, rubber seal, pivots) on the visor,
       // under the homepage studio. The artist's mesh brings its own maps in its own UV layout.
@@ -128,14 +146,15 @@ class F9 {
         metalnessMap:shell?this.shellMaps?.metalness:null,
         bannerTexture:this.bannerTexture,frontArtwork:this.frontArtwork,frontArtworkReady:this.frontArtworkReady});
       if(mesh.name==='helmet'&&!this.sourceFit){
-        this.gl.assets.textureLoader.load('/max/materials/shell-surface-normal.png',normal=>{
+        const normalTex=this.gl.assets.textureLoader.load('/max/materials/shell-surface-normal.png',normal=>{
+          if(this.disposed){normal.dispose();return;}
           normal.flipY=false;mesh.material.normalMap=normal;mesh.material.normalScale.set(.55,.55);mesh.material.needsUpdate=true;this.surfaceRevision++;
         },undefined,error=>window.mv33Errors?.push('Shell surface normal failed: '+error));
+        if(normalTex)this._ownedTextures.add(normalTex);
       }
       // Anisotropy on every map of the mesh. A map that is still loading (the home PBR channels) is marked by its own
       // loader when the image arrives: marking it now drew an empty texture and logged a warning per map.
       for(const key of ['map','normalMap','roughnessMap','metalnessMap'])if(mesh.material[key]){mesh.material[key].anisotropy=Math.min(8,this.gl.renderer.instance.capabilities.getMaxAnisotropy());if(mesh.material[key].image)mesh.material[key].needsUpdate=true;}
-      if(this.sourceFit&&mesh.name==='plastic')mesh.material=new rC({transparent:true,opacity:.25,matcap:this.gl.assets.textures.plastic.matcap,side:hB,depthWrite:false});
     }
     if(this.wireframeMesh){
       this.wireframeMesh.geometry.dispose();this.wireframeMesh.geometry=this.wireframeGeometry();this.wireframeMesh.scale.copy(this.instance.scale);
@@ -170,8 +189,27 @@ class F9 {
     const ratio=Math.min(window.devicePixelRatio,2,Math.sqrt(5000000/(width*height)));
     return [Math.max(1,Math.round(width*ratio)),Math.max(1,Math.round(height*ratio))];
   }
-  resize(){this.setHelmetScale();this.renderTarget.setSize(...this.targetSize());this.lastFrameSignature=null;}
+  resize(){if(this.disposed)return;this.setHelmetScale();this.renderTarget.setSize(...this.targetSize());this.lastFrameSignature=null;}
+  destroy(){
+    if(this.disposed)return;
+    this.disposed=true;
+    if(this.renderTarget)this.renderTarget.dispose();
+    if(this.wireframeMesh){
+      this.settings.scene?.remove?.(this.wireframeMesh);
+      this.wireframeMesh.geometry?.dispose?.();
+    }
+    this.wireframeMeshMaterial?.dispose?.();
+    this.instance?.traverse?.(mesh=>{
+      if(!mesh.isMesh)return;
+      if(mesh.geometry?.userData?.warped)mesh.geometry.dispose();
+      mesh.material?.dispose?.();
+    });
+    for(const tex of this._ownedTextures)tex?.dispose?.();
+    this._ownedTextures.clear();
+    if(window.mv33Helmet?.instance===this.instance)window.mv33Helmet=null;
+  }
   update(){
+    if(this.disposed)return;
     this.wireframeMesh.visible=window.innerWidth>991||document.querySelector('[data-home-swipe-toggle]')?.getAttribute('aria-pressed')==='true'||window.mv33HeadScene?.headDefault.uniforms.uHelmetHover.value>.001;
     this.wireframeMesh.position.copy(this.instance.position);
     this.wireframeMesh.scale.copy(this.instance.scale);

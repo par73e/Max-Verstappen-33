@@ -94,7 +94,8 @@ DETAIL_SKIN, DETAIL_STUBBLE, DETAIL_HAIR, DETAIL_SUIT = 0.0, 0.08, 0.38, 0.0
 DETAIL_EYE_BROW = 0.28                     # eyelids, lashes and eyebrows
 EYE_ROUGHNESS = 24                         # 8-bit roughness of the eyeballs (0.094); everything else stays matte (255)
 EYE_INSET, EYE_FEATHER = 2.0, 2.0          # px the eyeball masks stay inside the eyelid contours, and their feather
-DEFAULT_NORMAL_XY_GAIN = 0.50              # tilt strength of the predicted normals (the reference site's face sits at 17.5-19.5 deg)
+DEFAULT_NORMAL_XY_GAIN = 0.53              # tilt strength of the predicted normals (sculptural relief inside 17.0-20.5 deg gate)
+DEFAULT_DELIT_STRENGTH = 0.08              # subtle large-scale shading balance (0-0.2), keeping real studio RGB and skin texture
 HEMI, POINT, POINT_AT = 2.5, 2.5, (-0.75, 0.2, 0.4)           # the engine's light rig: sky from above, one point light
 OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150,
         136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
@@ -106,7 +107,7 @@ EYES = [[33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161]
 BROWS = [[70, 63, 105, 66, 107, 55, 65, 52, 53, 46], [336, 296, 334, 293, 300, 285, 295, 282, 283, 276]]
 # Shadow of the helmet's chin bar: darkness below the jaw line (face widths below it, darkness). The reference site
 # darkens the neck and collar to a ratio of 0.30-0.65 from the chin down to the collar row + 120 px; the face stays 1.00.
-SHADOW_PROFILE = [(0.0, 0.0), (0.05, 0.18), (0.10, 0.36), (0.15, 0.52), (0.20, 0.63), (0.25, 0.69), (0.30, 0.70)]
+SHADOW_PROFILE = [(0.0, 0.0), (0.04, 0.22), (0.09, 0.41), (0.14, 0.53), (0.20, 0.61), (0.26, 0.65), (0.32, 0.67)]
 SHADOW_HOLD = 120.0                         # px below the collar row the shadow keeps its strength before it fades
 SHADOW_FADE = 0.38                          # face widths over which it fades out below that
 SHADOW_HALF_WIDTH = (0.40, 0.72)            # face widths from the face mid-line: full strength inside, gone outside
@@ -891,8 +892,8 @@ def portrait_origin(record):
     return next((r for r in json.loads(MANIFEST.read_text()) if r.get('path') == str(path)), {})
 
 
-def publish(maps, record):
-    """Write the maps into a content-hashed directory, point the bridge at it, update the asset ledger."""
+def publish(maps, record, maps_only=False):
+    """Write the maps into a content-hashed directory; optionally update bridge, research record and asset ledger."""
     public_max = ROOT / 'public/max'
     staging = public_max / f'.head-build-{os.getpid()}'
     shutil.rmtree(staging, ignore_errors=True)
@@ -908,6 +909,9 @@ def publish(maps, record):
         shutil.rmtree(staging)
     else:
         staging.rename(out_dir)
+    (out_dir / 'params.json').write_text(json.dumps(record, indent=1) + '\n')
+    if maps_only:
+        return out_dir
     bridge = BRIDGE.read_text()
     new_bridge, count = re.subn(r"(const H=')/max/head-webp-[0-9a-f]*(/';)", lambda m: m.group(1) + f'/max/{out_dir.name}' + m.group(2), bridge)
     if count != 1:
@@ -915,7 +919,6 @@ def publish(maps, record):
     for old in public_max.glob(HEAD_DIR + '*'):
         if old.is_dir() and old != out_dir and re.fullmatch(re.escape(HEAD_DIR) + r'[0-9a-f]{10}', old.name):
             shutil.rmtree(old)
-    (out_dir / 'params.json').write_text(json.dumps(record, indent=1) + '\n')
     BRIDGE.write_text(new_bridge)
     RESEARCH.write_text(json.dumps(record, indent=1) + '\n')
     records = [r for r in json.loads(MANIFEST.read_text()) if not str(r.get('role', '')).startswith('max-portrait-head-')]
@@ -937,13 +940,14 @@ def main():
     parser.add_argument('--mirror-x', choices=('auto', 'yes', 'no'), default='auto', help='mirror the normals across X so that the engine light agrees with the photograph (auto: when the face is lit from the viewer right)')
     parser.add_argument('--normal-xy-gain', type=float, default=DEFAULT_NORMAL_XY_GAIN, help=f'tilt strength of the normals (default {DEFAULT_NORMAL_XY_GAIN:g}; 1.0 = as predicted)')
     parser.add_argument('--detail-gain', type=float, default=1.0, help='strength of the luminance micro-detail normals')
-    parser.add_argument('--delit-strength', type=float, default=0.0, help='0-0.2: how much of the large-scale shading is divided out of the diffuse (default: none)')
+    parser.add_argument('--delit-strength', type=float, default=DEFAULT_DELIT_STRENGTH, help=f'0-0.2: how much of the large-scale shading is divided out of the diffuse (default: {DEFAULT_DELIT_STRENGTH:g})')
     parser.add_argument('--shadow-lift', choices=('auto', 'off'), default='auto', help="lift the dark half of a face lit hard from the viewer's left, at most 15 percent")
     parser.add_argument('--alpha-smooth', type=float, default=0.0, help='cut-out contour smoothing in px (default 0: the cut-out as it is)')
     parser.add_argument('--depth-size', type=int, default=DEPTH_N, help=f'side of the depth map in px (default {DEPTH_N})')
     parser.add_argument('--providers', default='CPUExecutionProvider', help='comma-separated onnxruntime execution providers')
     parser.add_argument('--preview', type=Path, help='also write review images into this directory')
     parser.add_argument('--out', type=Path, help='write the maps as PNG here instead of publishing (testing)')
+    parser.add_argument('--maps-only', action='store_true', help='write only the content-hashed public/max/head-webp-* directory without touching bridge, manifest or older directories')
     parser.add_argument('--strict', action='store_true', help='exit with status 1 when an acceptance number fails')
     args = parser.parse_args()
     maps, record, extra = build(Path(args.portrait), args)
@@ -980,7 +984,7 @@ def main():
         (args.out / 'params.json').write_text(json.dumps(record, indent=1) + '\n')
         print('written to', args.out)
     else:
-        out_dir = publish(maps, record)
+        out_dir = publish(maps, record, maps_only=args.maps_only)
         print('published', out_dir.relative_to(ROOT), ', '.join(f'{path.name} {path.stat().st_size / 1024:.0f} KB' for path in sorted(out_dir.iterdir())))
     if args.strict and not all(record['passed'].values()):
         sys.exit(1)

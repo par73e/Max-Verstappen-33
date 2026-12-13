@@ -9,6 +9,9 @@
     "shell:pbr": ".venv-maps/bin/python -I scripts/build_home_shell_pbr.py",
     "hdri:neutral": ".venv-maps/bin/python -I scripts/build_neutral_hdri.py",
     "artwork:shell-views": ".venv-maps/bin/python -I scripts/build_shell_bake_views.py",
-    "check": "node --check public/engine.js && node --check public/texture-bridge.js && node --check public/mv33.js && node --check public/helmet-page.js && node --check public/intro.js && node --check public/helmet-materials.js && node --check public/render-budget.js && node --check public/page-transition.js && node scripts/check_helmet_models.cjs && .venv/bin/python scripts/check_pages.py"
+    "check": "node --check public/engine.js && node --check public/texture-bridge.js && node --check public/mv33.js && node --check public/helmet-page.js && node --check public/intro.js && node --check public/helmet-materials.js && node --check public/render-budget.js && node --check public/page-transition.js && node scripts/check_helmet_models.cjs && .venv/bin/python scripts/check_pages.py",
+    "test:frontend": "node --test scripts/test_frontend_lifecycle.cjs",
+    "test:media": "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest scripts/test_web_media.py",
+    "test:regression": "node scripts/browser_regression.mjs"
   }
 }

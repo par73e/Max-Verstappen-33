@@ -1,0 +1,262 @@
+[
+  {
+    "slot": 0,
+    "slug": "spielberg-2026-salute",
+    "file": "public/max/banner-11.jpg",
+    "url": "https://www.verstappen.com/img/thumb/thumb.php?src=/img/banner/150_1add837_AUTGP26_DK_78A0145_1.jpg&w=2000",
+    "sourcePage": "https://www.verstappen.com/",
+    "credit": "David Klopman / Verstappen.com",
+    "caption": "Spielberg, 2026",
+    "alt": "Max Verstappen raises his fist smiling before the Orange Army at Spielberg, 2026",
+    "width": 2000,
+    "height": 2000,
+    "sha256": "38c03b4ef37f757d8445231b2d9734e48500864196a05b5cff0217943468ed14",
+    "aspect": [
+      27.0,
+      33.46
+    ],
+    "cropCenter": [
+      0.64,
+      0.42
+    ],
+    "targetSize": [
+      1080,
+      1338
+    ],
+    "grade": "color"
+  },
+  {
+    "slot": 1,
+    "slug": "las-vegas-2025-victory",
+    "file": "assets/source/home-gallery/slot-01.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2025/11/24/efokrxjibutbxnvipsn6/max-verstappen-celebration-las-vegas-2025",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "Meg Oliphant / Getty Images / Red Bull Content Pool",
+    "caption": "Las Vegas, 2025",
+    "alt": "Race winner Max Verstappen celebrates on arrival in parc ferme during the F1 Grand Prix of Las Vegas at Las Vegas Strip Circuit on November 22, 2025 in Las Vegas, Nevada.",
+    "width": 2800,
+    "height": 1780,
+    "sha256": "ecb4c580aeb35246f46ed5777a502e4ed71788ce642cba19173b18dd13e38df6",
+    "aspect": [
+      29.3,
+      29.3
+    ],
+    "cropCenter": [
+      0.46,
+      0.44
+    ],
+    "targetSize": [
+      1100,
+      1100
+    ],
+    "grade": "navy-mono"
+  },
+  {
+    "slot": 2,
+    "slug": "las-vegas-2024-four-titles",
+    "file": "assets/source/home-gallery/slot-02.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2024/11/24/nrqoxx9as35r5ry8ashm/max-verstapen-2024-f1-world-champion-four",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "Red Bull Content Pool",
+    "caption": "Las Vegas, 2024",
+    "alt": "2024 F1 World Drivers' Champion Max Verstappen celebrates in parc fermé during the F1 Grand Prix of Las Vegas at Las Vegas Strip Circuit on November 23, 2024 in Las Vegas, Nevada.",
+    "width": 2800,
+    "height": 1929,
+    "sha256": "ce471d63fc58fab462e48bd3b1101414d361347ade770f02346bf1e5b7ea3d44",
+    "aspect": [
+      65.48,
+      59.48
+    ],
+    "cropCenter": [
+      0.55,
+      0.35
+    ],
+    "targetSize": [
+      1600,
+      1454
+    ],
+    "grade": "color"
+  },
+  {
+    "slot": 3,
+    "slug": "monza-2025-flag",
+    "file": "assets/source/home-gallery/slot-03.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2025/9/8/ekfevfhxj5zgphtpv2cd/max-verstappen-f1-fastest-lap-monza",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "Steven Tee / LAT Images / Red Bull Content Pool",
+    "caption": "Monza, 2025",
+    "alt": "Max Verstappen takes the chequered flag during the F1 Grand Prix of Italy at Autodromo Nazionale Monza on September 7, 2025 in Monza, Italy.",
+    "width": 2800,
+    "height": 1867,
+    "sha256": "8bac24f28aaa22ed9f0d25c7082ca27abd3476e098b72b12a1e353d852d89a6c",
+    "aspect": [
+      21.98,
+      20.96
+    ],
+    "cropCenter": [
+      0.52,
+      0.52
+    ],
+    "targetSize": [
+      960,
+      915
+    ],
+    "grade": "navy-mono"
+  },
+  {
+    "slot": 4,
+    "slug": "abu-dhabi-2023-fireworks",
+    "file": "assets/source/home-gallery/slot-04.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2025/7/7/n1t9vxpffy6fny0nnwnl/verstappen-records-wins",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "Red Bull Content Pool",
+    "caption": "Abu Dhabi, 2023",
+    "alt": "Race winner Max Verstappen takes the chequered flag during the F1 Grand Prix of Abu Dhabi at Yas Marina Circuit on November 26, 2023 in Abu Dhabi, United Arab Emirates.",
+    "width": 2800,
+    "height": 1867,
+    "sha256": "613ecfee27e23dedb9ad217a5c831063666a13db2f2035cb9f18da0779f323df",
+    "aspect": [
+      31.75,
+      28.75
+    ],
+    "cropCenter": [
+      0.48,
+      0.48
+    ],
+    "targetSize": [
+      1200,
+      1087
+    ],
+    "grade": "color"
+  },
+  {
+    "slot": 5,
+    "slug": "las-vegas-2026-portrait",
+    "file": "assets/source/home-gallery/slot-05.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2026/11/23/q2ro83cvmpvgnci9pump/max-verstappen-las-vegas-f1-gp-2026",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "Red Bull Content Pool",
+    "caption": "Las Vegas, 2026",
+    "alt": "Max Verstappen in his Red Bull Racing race suit and helmet at the 2026 Las Vegas Grand Prix",
+    "width": 2800,
+    "height": 1951,
+    "sha256": "bc2ac3d3a4c9eb1631f65fe68597b63f9242cbf5c5a985ecbb97219a7e90fbcc",
+    "aspect": [
+      21.38,
+      26.48
+    ],
+    "cropCenter": [
+      0.5,
+      0.36
+    ],
+    "targetSize": [
+      1080,
+      1338
+    ],
+    "grade": "color"
+  },
+  {
+    "slot": 6,
+    "slug": "nurburgring-2026-night",
+    "file": "assets/source/home-gallery/slot-06.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2026/5/17/gc82oubnmmkty5xfesne/max-verstappen-racing-night-24h-nurburgring",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "Philip Platzer / Red Bull Content Pool",
+    "caption": "Nürburgring, 2026",
+    "alt": "Max Verstappen seen during the 24h Nürburgring in Nürburg, Germany on May 16, 2026",
+    "width": 2800,
+    "height": 1867,
+    "sha256": "eb47e43d3a6862a79e9212553a17283e229cb5907b8b486f030886e27e3a7c1a",
+    "aspect": [
+      20.74,
+      20.74
+    ],
+    "cropCenter": [
+      0.52,
+      0.52
+    ],
+    "targetSize": [
+      960,
+      960
+    ],
+    "grade": "navy-mono"
+  },
+  {
+    "slot": 7,
+    "slug": "barcelona-2016-first-win",
+    "file": "assets/source/home-gallery/slot-07.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2023/8/24/v53w292hfjqwezqp5g31/max-verstappen-first-f1-win-celebration",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "David Ramos / Getty Images / Red Bull Content Pool",
+    "caption": "Barcelona, 2016",
+    "alt": "Max Verstappen of Netherlands and Red Bull Racing celebrates with the team in the pit lane after winning his first F1 race at the Spanish Grand Prix at Circuit de Catalunya in Montmelo, Spain.",
+    "width": 2800,
+    "height": 1863,
+    "sha256": "d2b40a5cff9be04469b70b6acaf7e7c945fc9281f17ae24721917b487cb651f0",
+    "aspect": [
+      60.95,
+      60.95
+    ],
+    "cropCenter": [
+      0.52,
+      0.48
+    ],
+    "targetSize": [
+      1600,
+      1600
+    ],
+    "grade": "color"
+  },
+  {
+    "slot": 8,
+    "slug": "qatar-2025-celebration",
+    "file": "assets/source/home-gallery/slot-08.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2025/12/5/hgmotnyvle8yfexpq6m4/max-verstappen-qatar-celebration-2025",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "Mark Thompson / Getty Images / Red Bull Content Pool",
+    "caption": "Qatar, 2025",
+    "alt": "Max Verstappen celebrates on arrival in parc ferme during the F1 Grand Prix of Qatar at Lusail International Circuit on November 30, 2025 in Lusail City, Qatar.",
+    "width": 2800,
+    "height": 1967,
+    "sha256": "2c99a6013280bdb0c15386bac0e92fc8fba01aa018c8208e6b746144e514996e",
+    "aspect": [
+      31.69,
+      30.9
+    ],
+    "cropCenter": [
+      0.5,
+      0.48
+    ],
+    "targetSize": [
+      1200,
+      1170
+    ],
+    "grade": "color"
+  },
+  {
+    "slot": 9,
+    "slug": "sao-paulo-2016-rain",
+    "file": "assets/source/home-gallery/slot-09.jpg",
+    "url": "https://img.redbull.com/images/c_limit,w_2800/q_auto:best,f_jpg/redbullcom/2016/11/13/1331829053042_3/brazilian-grand-prix",
+    "sourcePage": "https://www.redbull.com/us-en/galleries/max-verstappen-bio-best-pictures",
+    "credit": "Red Bull Content Pool",
+    "caption": "São Paulo, 2016",
+    "alt": "Max Verstappen charges through heavy rain at Interlagos during the 2016 Brazilian Grand Prix",
+    "width": 2800,
+    "height": 1867,
+    "sha256": "bb62f9864ba0c0a2b33261d2fda8a61c4402af625818b893618206c4bb74bec3",
+    "aspect": [
+      27.42,
+      24.91
+    ],
+    "cropCenter": [
+      0.53,
+      0.52
+    ],
+    "targetSize": [
+      1160,
+      1054
+    ],
+    "grade": "navy-mono"
+  }
+]

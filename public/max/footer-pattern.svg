@@ -1,10 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1688 1056" fill="none" preserveAspectRatio="xMidYMid slice">
-  <g stroke="#20324b" stroke-width="1.25" stroke-opacity="0.55">
-    <path d="M-80 140 L260 40 L620 220 L980 60 L1520 260"/>
-    <path d="M-60 320 L340 180 L710 410 L1140 210 L1540 420"/>
-    <path d="M-100 540 L290 390 L690 610 L1120 430 L1520 640"/>
-    <path d="M-40 740 L410 570 L780 770 L1210 590 L1560 760"/>
-    <path d="M180 -40 L480 280 L240 620 L540 920" stroke-opacity="0.32"/>
-    <path d="M1260 -40 L960 280 L1200 620 L900 920" stroke-opacity="0.32"/>
+  <defs>
+    <linearGradient id="mv-contour-navy" x1="0" y1="0" x2="1688" y2="1056" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#355178" stop-opacity="0.48"/>
+      <stop offset="50%" stop-color="#274064" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#355178" stop-opacity="0.44"/>
+    </linearGradient>
+    <linearGradient id="mv-contour-accent" x1="160" y1="0" x2="1520" y2="1056" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ef6b19" stop-opacity="0.06"/>
+      <stop offset="50%" stop-color="#f2a268" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ef6b19" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#mv-contour-navy)" stroke-width="1.35" stroke-linecap="round">
+    <path d="M-120 190 C120 70, 340 280, 590 150 C840 20, 1080 260, 1340 130 C1510 45, 1650 120, 1810 85"/>
+    <path d="M-140 370 C140 220, 390 470, 660 320 C930 170, 1140 430, 1410 290 C1580 200, 1710 280, 1840 240"/>
+    <path d="M-110 580 C160 440, 420 690, 710 530 C990 375, 1210 640, 1490 490 C1640 410, 1740 480, 1830 445"/>
+    <path d="M-90 790 C190 660, 460 890, 760 735 C1050 585, 1280 830, 1560 690 C1690 625, 1760 680, 1830 650"/>
+    <path d="M-60 970 C240 855, 520 1050, 840 910 C1140 780, 1380 990, 1790 870" stroke-opacity="0.65"/>
+    <path d="M210 -80 C340 160, 120 420, 290 660 C410 830, 250 980, 340 1130" stroke-opacity="0.5"/>
+    <path d="M1440 -90 C1310 170, 1540 410, 1370 660 C1250 840, 1420 980, 1320 1130" stroke-opacity="0.5"/>
+  </g>
+  <g stroke="url(#mv-contour-accent)" stroke-width="1.1" stroke-linecap="round">
+    <path d="M-80 465 C220 330, 480 570, 780 420 C1080 270, 1310 520, 1760 375"/>
+    <path d="M-60 685 C240 555, 510 785, 820 635 C1120 490, 1350 725, 1780 595"/>
   </g>
 </svg>

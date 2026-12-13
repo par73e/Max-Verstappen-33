@@ -1,5 +1,5 @@
 {
-  "verifiedOn": "2026-11-25",
+  "verifiedOn": "2026-12-13",
   "driver": {
     "name": "Max Verstappen",
     "team": "Oracle Red Bull Racing",
@@ -27,6 +27,57 @@
     "calendar": {
       "label": "F1 · Official calendar",
       "url": "https://www.formula1.com/en/racing/2026"
+    },
+    "results2026": {
+      "label": "F1 · 2026 Race Results",
+      "url": "https://www.formula1.com/en/results/2026/races"
+    },
+    "standings2026": {
+      "label": "F1 · 2026 Drivers' Standings",
+      "url": "https://www.formula1.com/en/results/2026/drivers"
+    },
+    "driverResults2026": {
+      "label": "F1 · 2026 Max Verstappen Results",
+      "url": "https://www.formula1.com/en/results/2026/drivers/MAXVER01/max-verstappen"
+    }
+  },
+  "season2026": {
+    "year": 2026,
+    "status": "completed",
+    "verifiedOn": "2026-12-13",
+    "totalRounds": 23,
+    "nextRace": null,
+    "finale": {
+      "round": 23,
+      "name": "Abu Dhabi",
+      "raceName": "Abu Dhabi Grand Prix",
+      "country": "UAE",
+      "track": "yas-marina",
+      "circuit": "Yas Marina",
+      "dateIso": "2026-12-06",
+      "dateRange": "04-06",
+      "month": "Dec",
+      "firstCompeted": "2015",
+      "lapLength": "5.281",
+      "distance": "306.298",
+      "laps": "58",
+      "sessions": {
+        "prac1-date": "4 Dec",
+        "prac1-time": "9:30",
+        "prac2-date": "4 Dec",
+        "prac2-time": "13:00",
+        "prac3-date": "5 Dec",
+        "prac3-time": "10:30",
+        "qual-date": "5 Dec",
+        "qual-time": "14:00",
+        "race-date": "6 Dec",
+        "race-time": "13:00"
+      },
+      "summary": "Max first raced at Yas Marina in 2015 and closed the 2026 Formula 1 season with victory and the fastest lap in Round 23."
+    },
+    "roundSources": {
+      "22": "https://www.formula1.com/en/results/2026/races/1301/qatar/race-result",
+      "23": "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/race-result"
     }
   },
   "milestones": [
