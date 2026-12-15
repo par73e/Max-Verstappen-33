@@ -7,7 +7,7 @@
    env, exposure and curve finish the offscreen pass. curve 'neutral' = Khronos PBR Neutral (default, no hue shift on
    the white paint), 'linear' = clamp only, 'aces' = ACES filmic. Only the homepage passes options.homeShell; the scene
    pages and the helmet pages keep their own lighting and .92 + ACES. */
-window.MV33_HOME_SHELL={metalness:.03,roughness:.16,clearcoat:1,clearcoatRoughness:.028,specularIntensity:1,ior:1.54,env:.90,normalScale:.82,exposure:.96,curve:'neutral'};
+window.MV33_HOME_SHELL={metalness:.03,roughness:.16,clearcoat:1,clearcoatRoughness:.032,specularIntensity:1,ior:1.54,env:.72,normalScale:.88,exposure:.94,curve:'neutral'};
 /* The homepage GLB only declares pbrMetallicRoughness, so GLTFLoader builds a MeshStandardMaterial and every clearcoat,
    iridescence and specular setting below was skipped. The engine exports its own class as window.MV33_THREE
    (scripts/build.py); the helmet pages register theirs before calling in (public/helmet-page.js). */
@@ -55,7 +55,7 @@ const mv33VisorEnvironment=environment=>{
    sum+=src[(x+rad+1)%width]-src[(x-rad+width)%width];
   }
  };
- const r1=Math.max(3,Math.round(width*0.020)),r2=Math.max(6,Math.round(width*0.048));
+ const r1=Math.max(2,Math.round(width*0.015)),r2=Math.max(5,Math.round(width*0.036));
  const rowR=new Float32Array(width),rowG=new Float32Array(width),rowB=new Float32Array(width);
  const sb=new Float32Array(width),tmp=new Float32Array(width),b1=new Float32Array(width),b2=new Float32Array(width);
  for(let y=0;y<height;y++){
@@ -75,7 +75,7 @@ const mv33VisorEnvironment=environment=>{
    const r=rowR[x],g=rowG[x],b=rowB[x];
    const lum=0.2126*r+0.7152*g+0.0722*b;
    const t=Math.min(1,Math.max(0,(lum-lo)/(hi-lo))),k=floor+(1-floor)*t*t*(3-2*t);
-   const wing=(b1[x]*0.26+b2[x]*0.14)*pole*(1-t*0.72);
+   const wing=(b1[x]*0.20+b2[x]*0.10)*pole*(1-t*0.78);
    out[i]=write(r*k+wing*0.97);
    out[i+1]=write(g*k+wing*0.99);
    out[i+2]=write(b*k+wing*1.03);
@@ -122,6 +122,7 @@ window.mv33ApplyHelmetMaterial = (mesh, environment, edition='season-2023', opti
   if('specularIntensity' in material)material.specularIntensity=cfg?cfg.specularIntensity:.72;
   if('clearcoat' in material){material.clearcoat=cfg?cfg.clearcoat:.68;material.clearcoatRoughness=cfg?cfg.clearcoatRoughness:.075;}
   if(cfg&&'ior' in material)material.ior=cfg.ior;
+  if(cfg)material.envMapRotation?.set(0,18*Math.PI/180,0);
  }else{
   // Source normals, roughness and decals use the artist's matching UV layout.
   material.metalness=.16;material.roughness=.24;material.envMapIntensity=1.05;
@@ -132,14 +133,14 @@ window.mv33ApplyHelmetMaterial = (mesh, environment, edition='season-2023', opti
   const home=options.homeShell===true;
   const tint=material.color.clone().setHex(home?0x04060b:0x0d111a);material.color.setHex(0xffffff);material.map=null;
   if(home)material.envMap=mv33VisorEnvironment(environment);
-  // Tilted slightly so two studio softboxes and their mid-grey falloff wings flank a deep obsidian center.
-  material.envMapRotation?.set(7.5*Math.PI/180,-12.5*Math.PI/180,0);
-  material.envMapIntensity=home?1.48:1.45;material.roughness=material.roughnessMap?1.0:.065;material.metalness=home?.14:.15;
-  if('clearcoat' in material){material.clearcoat=home?1.0:.8;material.clearcoatRoughness=home?.038:.045;}
+  // Aligned with frontal lens so visor curvature and obsidian core stay balanced without overly wide side streaks.
+  material.envMapRotation?.set(home?2.5*Math.PI/180:7.5*Math.PI/180,home?0:-12.5*Math.PI/180,0);
+  material.envMapIntensity=home?1.38:1.45;material.roughness=material.roughnessMap?1.0:.065;material.metalness=home?.14:.15;
+  if('clearcoat' in material){material.clearcoat=home?1.0:.8;material.clearcoatRoughness=home?.032:.045;}
   if(home&&'specularIntensity' in material)material.specularIntensity=.90;
   if('iridescence' in material){material.iridescence=home?.22:.14;if(home){material.iridescenceIOR=1.38;material.iridescenceThicknessRange=[220,380];}}
-  // Homepage maps reference visor roughness to 0.03-0.24 so softbox shoulders blur smoothly; ORACLE strip stays matte (0.34).
-  const visRoughness=material.roughnessMap?(home?'clamp(0.030+roughnessFactor*0.30,0.030,0.24)':'clamp(0.045+roughnessFactor*0.22,0.045,0.24)'):'0.07';
+  // Homepage maps reference visor roughness to 0.028-0.22 so softbox shoulders blur smoothly; ORACLE strip stays matte (0.34).
+  const visRoughness=material.roughnessMap?(home?'clamp(0.028+roughnessFactor*0.26,0.028,0.22)':'clamp(0.045+roughnessFactor*0.22,0.045,0.24)'):'0.07';
   const image=options.bannerTexture;
   image.colorSpace='srgb';image.flipY=true;
   material.onBeforeCompile=shader=>{
@@ -175,8 +176,9 @@ window.mv33ApplyHelmetMaterial = (mesh, environment, edition='season-2023', opti
   const art=options.frontArtwork;if(art){art.colorSpace='srgb';art.flipY=true;}
   // The homepage shell reads its PBR channels at the paint values of the home recipe; the scene pages use their own maps.
   const home=options.homeShell===true&&Boolean(options.metalnessMap||options.roughnessMap);
-  // The covered panel takes the paint roughness of the home recipe in map units (material.roughness = recipe / 0.20).
-  const homeRough=options.homeShell===true?+(window.MV33_HOME_SHELL.roughness/.2).toFixed(4):0;
+  // The covered panel sits after roughnessmap_fragment, so it takes the physical paint roughness (0.16) directly,
+  // keeping clearcoat active across the chin rather than clamping to 0.80 and turning clearcoat off.
+  const homeRough=options.homeShell===true?window.MV33_HOME_SHELL.roughness:0;
   const prepare=material.onBeforeCompile;
   material.onBeforeCompile=shader=>{
    if(prepare)prepare.call(material,shader);
@@ -228,7 +230,7 @@ window.mv33ApplyHelmetMaterial = (mesh, environment, edition='season-2023', opti
      // The panel gets the paint values of the PBR channels that surround it (homepage .20 / .031, scene pages .227 / .027):
      // the baked "JUMBO.com" letters are gold in those maps and the seal rubber, and would otherwise stay visible as shiny
      // or matte marks under the white. Rubber seals and vents (roughness above 0.38) keep no clear coat.
-     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,'+(home?homeRough.toFixed(2):'.227')+',cover);roughnessFactor=mix(roughnessFactor,0.75,ventShape);')
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,'+(home?homeRough:'.227')+',cover);roughnessFactor=mix(roughnessFactor,0.75,ventShape);')
      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,'+(home?'.031':'.027')+',cover);metalnessFactor=mix(metalnessFactor,0.0,ventShape);')
      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.0-smoothstep(0.38,0.50,roughnessFactor);\n#endif');
   };

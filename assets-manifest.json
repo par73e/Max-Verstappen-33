@@ -4555,76 +4555,6 @@
     "status": "downloaded"
   },
   {
-    "path": "public/max/head-webp-6842160732/diffuse.webp",
-    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
-    "source": "https://www.formula1.com/en/drivers/max-verstappen",
-    "role": "max-portrait-head-diffuse",
-    "bytes": 309490,
-    "sha256": "c7c202fb0c18598919c1acdc7eb1f0d332bbb490c06c5a904da40f271fd347ee",
-    "status": "derived",
-    "method": "The registered portrait itself (the cut-out as supplied, or matted from its backdrop; premultiplied resampling, 16 px colour bleed under the transparent pixels). Studio light, skin tone and skin texture kept: no de-lighting, no smoothing, no retouching."
-  },
-  {
-    "path": "public/max/head-webp-6842160732/alpha.webp",
-    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
-    "source": "https://www.formula1.com/en/drivers/max-verstappen",
-    "role": "max-portrait-head-alpha",
-    "bytes": 38190,
-    "sha256": "853d73fd71b9ea310e165364303b6b751dacee53a6642c4befd3fd1e46732055",
-    "status": "derived",
-    "method": "Opacity: the cut-out channel the photograph brings, resampled in premultiplied form. For a photograph on a backdrop: the DAViD portrait mask, corrected along its own contour by the colour edge between backdrop and subject. Nothing is drawn that is not in the photograph."
-  },
-  {
-    "path": "public/max/head-webp-6842160732/depth.webp",
-    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
-    "source": "https://www.formula1.com/en/drivers/max-verstappen",
-    "role": "max-portrait-head-depth",
-    "bytes": 42456,
-    "sha256": "2db46e3067297bdb1b815c1672dc3b61e176b8af214c624b1ceaae6f2976c44a",
-    "status": "derived",
-    "method": "Relative depth predicted by Microsoft DAViD (whole canvas plus a face close-up fused through a feathered face mask), calibrated to the depth ranges measured on the reference site head maps, sRGB-encoded for the engine displacement. A prediction, not a scan."
-  },
-  {
-    "path": "public/max/head-webp-6842160732/normal.webp",
-    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
-    "source": "https://www.formula1.com/en/drivers/max-verstappen",
-    "role": "max-portrait-head-normal",
-    "bytes": 658248,
-    "sha256": "ddecc4fe3acf77a46babbf71c7d8e0ae389711947dca44a2b310132c75b8c46b",
-    "status": "derived",
-    "method": "Surface normals predicted by Microsoft DAViD (two passes fused), X mirrored when the photograph was lit from the viewer right so the engine light agrees with the photograph, tilt at 0.50 of the prediction, plus restrained luminance micro-detail on hair, brows, lashes and stubble only (none on skin, none on the suit: nothing printed on the chest is embossed). A prediction, not a scan."
-  },
-  {
-    "path": "public/max/head-webp-6842160732/roughness.webp",
-    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
-    "source": "https://www.formula1.com/en/drivers/max-verstappen",
-    "role": "max-portrait-head-roughness",
-    "bytes": 3848,
-    "sha256": "cd1679bda7b57ee5994c105de7d8c05cdaae1fe33149562e3b780549fe35b74f",
-    "status": "derived",
-    "method": "Catchlight map: roughness 24/255 (0.094) inside the eyelid contours of the MediaPipe landmarks, inset 2 px and feathered 2 px; 1.0 everywhere else, so that skin, hair and suit stay matte and only the eyes take a highlight from the engine light."
-  },
-  {
-    "path": "public/max/head-webp-6842160732/shadow-softer-edit.webp",
-    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
-    "source": "https://www.formula1.com/en/drivers/max-verstappen",
-    "role": "max-portrait-head-shadow-softer-edit",
-    "bytes": 247630,
-    "sha256": "c6040d546424dad228040d02550cfd27da61bf7431c750ab82603e7e56ee7e97",
-    "status": "derived",
-    "method": "The diffuse with the shadow of the hovered helmet chin bar on the neck and collar: darkness growing below the jaw line, with the profile measured on the reference site head maps."
-  },
-  {
-    "path": "public/max/head-webp-6842160732/params.json",
-    "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",
-    "source": "https://www.formula1.com/en/drivers/max-verstappen",
-    "role": "max-portrait-head-params",
-    "bytes": 30045,
-    "sha256": "0b8c0f6c5d6329f33dd3a0b9d5a0b9e5af396816cffc9119b4672a3426d3e5c1",
-    "status": "derived",
-    "method": "Landmarks, rows, depth calibration, fusion coefficients, light direction, mirror flag, polarity checks, model and source hashes and metrics of the head texture build."
-  },
-  {
     "path": "public/max/hdri/studio_small_08_1k--neutral.hdr",
     "source": "public/gl/hdri/studio_small_08_1k--light.hdr",
     "role": "neutral-studio-hdri",
@@ -5798,6 +5728,76 @@
     "sha256": "c03b62bc7a73f8ca4c2555053831095f4cd24b596b1296031c49b536525baa23",
     "status": "derived",
     "method": "WebP 935x623 (quality 82) derived from public/max/photo-28.jpg; no retouching."
+  },
+  {
+    "path": "public/max/head-webp-b1c2caac87/diffuse.webp",
+    "url": "https://img.redbull.com/images/redbullcom/2026/1/14/kxube9xwn3u5bfcxllfa/max-verstappen-2026-oracle-red-bull-racing",
+    "source": "https://www.redbullracing.com/int-en/drivers/max-verstappen",
+    "role": "max-portrait-head-diffuse",
+    "bytes": 330410,
+    "sha256": "b5c40f8c28006d83ab40a97449d7f128784badc396a94458715766d4a7e2713a",
+    "status": "derived",
+    "method": "The registered portrait (for default build, 2026 head joined at natural under-jaw/collar seam to 2025 neck/shoulders; premultiplied resampling, 16 px colour bleed under transparent pixels). Studio skin tone and texture kept (no smoothing, no retouching) with subtle large-scale shading balance and mild eye-socket shadow lift."
+  },
+  {
+    "path": "public/max/head-webp-b1c2caac87/alpha.webp",
+    "url": "https://img.redbull.com/images/redbullcom/2026/1/14/kxube9xwn3u5bfcxllfa/max-verstappen-2026-oracle-red-bull-racing",
+    "source": "https://www.redbullracing.com/int-en/drivers/max-verstappen",
+    "role": "max-portrait-head-alpha",
+    "bytes": 38012,
+    "sha256": "8a374c820a101bed91b93dfef9ebab3c8fd98cfc6e69b452a97823dd2d4b44e1",
+    "status": "derived",
+    "method": "Opacity: the cut-out channel the photograph brings, resampled in premultiplied form. For a photograph on a backdrop: the DAViD portrait mask, corrected along its own contour by the colour edge between backdrop and subject. Nothing is drawn that is not in the photograph."
+  },
+  {
+    "path": "public/max/head-webp-b1c2caac87/depth.webp",
+    "url": "https://img.redbull.com/images/redbullcom/2026/1/14/kxube9xwn3u5bfcxllfa/max-verstappen-2026-oracle-red-bull-racing",
+    "source": "https://www.redbullracing.com/int-en/drivers/max-verstappen",
+    "role": "max-portrait-head-depth",
+    "bytes": 42146,
+    "sha256": "dba59a70fbbdcf56f56b5d63411ce14bc6288e0d8cae6a6ba7e152a0d27e9c00",
+    "status": "derived",
+    "method": "Relative depth predicted by Microsoft DAViD (whole canvas plus a face close-up fused through a feathered face mask), calibrated to the depth ranges measured on the reference site head maps, sRGB-encoded for the engine displacement. A prediction, not a scan."
+  },
+  {
+    "path": "public/max/head-webp-b1c2caac87/normal.webp",
+    "url": "https://img.redbull.com/images/redbullcom/2026/1/14/kxube9xwn3u5bfcxllfa/max-verstappen-2026-oracle-red-bull-racing",
+    "source": "https://www.redbullracing.com/int-en/drivers/max-verstappen",
+    "role": "max-portrait-head-normal",
+    "bytes": 666556,
+    "sha256": "90c25a0101b1c7adf375363a34ecd5e9bcc6d0a9cfd15f46ed4affd4fa3d5010",
+    "status": "derived",
+    "method": "Surface normals predicted by Microsoft DAViD (two passes fused), X mirrored when the photograph was lit from the viewer right so the engine light agrees with the photograph, tilt at configurable normalXyGain (default 0.48), plus restrained luminance micro-detail on hair, brows, lashes, stubble and subtle band-pass micro-relief on skin (eyeballs, lips and suit protected so nothing printed on the chest is embossed). A prediction, not a scan."
+  },
+  {
+    "path": "public/max/head-webp-b1c2caac87/roughness.webp",
+    "url": "https://img.redbull.com/images/redbullcom/2026/1/14/kxube9xwn3u5bfcxllfa/max-verstappen-2026-oracle-red-bull-racing",
+    "source": "https://www.redbullracing.com/int-en/drivers/max-verstappen",
+    "role": "max-portrait-head-roughness",
+    "bytes": 3938,
+    "sha256": "79cb41b58d8e0e1ed8d5e85bdf2d98ccef93aff02ba071171f3f7cfe1e538d8d",
+    "status": "derived",
+    "method": "Catchlight map: roughness 24/255 (0.094) inside the eyelid contours of the MediaPipe landmarks, inset 2 px and feathered 2 px; 1.0 everywhere else, so that skin, hair and suit stay matte and only the eyes take a highlight from the engine light."
+  },
+  {
+    "path": "public/max/head-webp-b1c2caac87/shadow-softer-edit.webp",
+    "url": "https://img.redbull.com/images/redbullcom/2026/1/14/kxube9xwn3u5bfcxllfa/max-verstappen-2026-oracle-red-bull-racing",
+    "source": "https://www.redbullracing.com/int-en/drivers/max-verstappen",
+    "role": "max-portrait-head-shadow-softer-edit",
+    "bytes": 263986,
+    "sha256": "2737af9fe5a7e2c53f8f8c8488b836782b9df709ab30b2e57844a807a68f0e59",
+    "status": "derived",
+    "method": "Helmet hover diffuse with chin-bar shadow and, for the default portrait, extended inner collar sampled from the suit."
+  },
+  {
+    "path": "public/max/head-webp-b1c2caac87/params.json",
+    "url": "https://img.redbull.com/images/redbullcom/2026/1/14/kxube9xwn3u5bfcxllfa/max-verstappen-2026-oracle-red-bull-racing",
+    "source": "https://www.redbullracing.com/int-en/drivers/max-verstappen",
+    "role": "max-portrait-head-params",
+    "bytes": 30630,
+    "sha256": "b673d8495d209a8a41c3afc49371dc0d5609ef83cf8d50a6a9e4ff01861ec609",
+    "status": "derived",
+    "method": "Landmarks, rows, depth calibration, fusion coefficients, light direction, mirror flag, polarity checks, model and source hashes and metrics of the head texture build."
   },
   {
     "path": "public/max/calendar-2026/r01-australia.webp",

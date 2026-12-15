@@ -16,6 +16,33 @@ def apply_scene_patches(engine: str, *, root: Path, public: Path, helmet_scene_p
     # Displaced portrait mesh resolution (256x256).
     engine = patch_exact(engine, 'new QB(1,1,128,128)', 'new QB(1,1,256,256)', 'head mesh subdivisions')
 
+    engine = patch_exact(
+        engine,
+        'if(this.gl.sizes.width>768)this.camera.position.z=3,this.headDefault.instance.position.y=0,'
+        'this.helmet.instance.position.y=0.05,this.helmet.wireframeMesh.position.y=0.05;'
+        'else this.camera.position.z=3.75,this.headDefault.instance.position.y=-0.05,'
+        'this.helmet.instance.position.y=0,this.helmet.wireframeMesh.position.y=0',
+        'const desktop=this.gl.sizes.width>768;this.camera.position.z=desktop?3:3.75;'
+        'this.headDefault.instance.position.y=desktop?0:-0.05;this.helmet.resize()',
+        'home helmet fit and render target resize',
+    )
+    # Sample above the collar in the projected helmet mask so the contact shadow
+    # follows the chin bar through rotation and the same reveal as the shell.
+    engine = patch_exact(
+        engine,
+        'vec3 base = mix(background, textureDefaultDiffuse.rgb, textureDefaultDiffuse.a);',
+        '''if (cursorEffect > 0.0 && vUv.y < 0.36 && textureHelmet.a < 1.0 && textureDefaultDiffuse.a > 0.0) {
+                float contact = 0.0;
+                for (int i = 1; i <= 6; ++i) {
+                  float stepY = float(i) * 0.0025;
+                  contact += texture2D(tHelmet, vUv + vec2(0.0, stepY)).a * (7.0 - float(i));
+                }
+                textureDefaultDiffuse.rgb *= 1.0 - 0.32 * cursorEffect * contact / 21.0;
+              }
+              vec3 base = mix(background, textureDefaultDiffuse.rgb, textureDefaultDiffuse.a);''',
+        'home helmet contact shadow',
+    )
+
     # Narrow-pixel cursor mask + touch pointer-trail suppression (2 occurrences: headDefault + renderPlane).
     engine = patch_exact(
         engine,

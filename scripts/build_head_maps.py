@@ -1,4 +1,4 @@
-"""Build the homepage head textures offline from one portrait: colour, cut-out, depth, normals and the hover shadow.
+"""Build the homepage head textures offline from studio photography: colour, cut-out, depth, normals and the hover shadow.
 
 The engine draws the head as a displaced, alpha-cut, lit plane: depth -> displacement (scale 0.25), alpha -> cut-out,
 normal -> lighting, diffuse -> colour; when the helmet is hovered, the neck reads the hover shadow. Every map is
@@ -7,12 +7,14 @@ generated from the same registered portrait.
 Shape comes from Microsoft DAViD (ICCV 2025), a portrait model that predicts relative depth, surface normals and a
 soft foreground mask from one photograph. It runs twice: on the whole head-and-shoulders canvas for the global shape
 (crown, ears, neck, collar) and on a close-up of the face, whose result is fused into the global one through a
-feathered face mask. The photograph itself is the diffuse: its studio light, skin tone and skin texture stay (no
-de-lighting, no smoothing, no retouching). Three things are added: restrained luminance micro-detail to the normals
-(hair, brows, lashes, a little in the stubble; none on skin and none on the suit, so that nothing printed on the
-chest is embossed), a roughness map that is glossy on the eyeballs only (the engine light puts a catchlight in the
-eyes, skin, hair and suit stay matte), the helmet's shadow on the neck and collar for the hover state, and
-an sRGB-encoded depth calibrated to the ranges measured on the reference site's head maps.
+feathered face mask. For the default build, the 2026 head portrait (1080x1920) is joined along a natural under-jaw/collar
+seam to the 2025 full-shoulder suit cut-out. Real studio skin tone and texture stay (no smoothing, no retouching), with
+a subtle large-scale shading balance (delitStrength, default 0.08), soft midtone face fill (up to 0.18), and under-eye/socket shadow lift (up to 0.24) to
+preserve catchlights. Three map layers are added: restrained luminance micro-detail on the normals (hair, brows, lashes,
+stubble and subtle band-pass micro-relief on skin; eyeballs, lips and suit protected so nothing printed on the chest is
+embossed), a roughness map that is glossy on the eyeballs only (the engine light puts a catchlight in the eyes, skin,
+hair and suit stay matte), the helmet's shadow on the neck and collar for the hover state, and an sRGB-encoded depth
+calibrated to the ranges measured on the reference site's head maps.
 
 Registration is by MediaPipe face landmarks: the eye line is levelled, then the eye anchor and the face width are
 placed on fixed canvas points, so the eyes meet the visor and the chin the chin pad.
@@ -66,7 +68,8 @@ DAVID_MD5 = 'cb446197401714b1bd2830e5443d9789'
 DAVID_SHA256 = 'cf993e33ac7d6acac642c59b1512bdf97cd576975e93fe5c9697f3425023b6c1'
 DAVID = ROOT / 'assets/source/david-models/multi-task-model-vitl16_384.onnx'
 PORTRAITS = ROOT / 'assets/source/portraits-candidates'
-DEFAULT_PORTRAIT = PORTRAITS / 'f1-2025-front-rgba.png'
+DEFAULT_PORTRAIT = PORTRAITS / 'rb-2026-kxube9.png'
+DEFAULT_SHOULDERS = PORTRAITS / 'f1-2025-front-rgba.png'
 REFERENCE = ROOT / 'public/gl/textures/head/webp'      # the reference site's head maps: the yardstick for depth and polarity
 BRIDGE = ROOT / 'public/texture-bridge.js'
 MANIFEST = ROOT / 'assets-manifest.json'
@@ -88,13 +91,13 @@ Z_NOSE, Z_CEILING, Z_RIM = 0.1255, 0.130, 0.010      # nose tip (0.123-0.128 on 
 Z_NECK, Z_COLLAR, Z_CHEST = 0.040, 0.040, 0.058      # neck rows, collar row, chest 0.6 face widths below the collar
 Z_SHOULDER_MEDIAN = 0.046                            # median of everything below the collar (0.045-0.062 on the reference)
 CHEST_RISE, BODY_FALLOFF = 0.60, 4.0                 # face widths over which the chest comes forward; falloff of what recedes from a row's centre
-# Weight of the luminance micro-detail normals. Skin and suit get none: no grain on the cheeks, and nothing printed
-# on the chest (TAG Heuer, RAUCH, Castore) is embossed; hair, brows and lashes keep a third, the stubble a little.
-DETAIL_SKIN, DETAIL_STUBBLE, DETAIL_HAIR, DETAIL_SUIT = 0.0, 0.08, 0.38, 0.0
-DETAIL_EYE_BROW = 0.28                     # eyelids, lashes and eyebrows
+# Weight of the luminance micro-detail normals. Suit gets none (nothing printed on the chest is embossed); skin gets
+# subtle band-pass micro-relief, hair/brows/stubble more, and eyeballs/lips are protected.
+DETAIL_SKIN, DETAIL_STUBBLE, DETAIL_HAIR, DETAIL_SUIT = 0.14, 0.10, 0.38, 0.0
+DETAIL_EYE_BROW, DETAIL_LIPS = 0.22, 0.04   # eyelids/brows protected around eyeballs; lips protected from harsh bump
 EYE_ROUGHNESS = 24                         # 8-bit roughness of the eyeballs (0.094); everything else stays matte (255)
 EYE_INSET, EYE_FEATHER = 2.0, 2.0          # px the eyeball masks stay inside the eyelid contours, and their feather
-DEFAULT_NORMAL_XY_GAIN = 0.53              # tilt strength of the predicted normals (sculptural relief inside 17.0-20.5 deg gate)
+DEFAULT_NORMAL_XY_GAIN = 0.48              # tilt strength of the predicted normals (sculptural relief inside 17.0-20.5 deg gate)
 DEFAULT_DELIT_STRENGTH = 0.08              # subtle large-scale shading balance (0-0.2), keeping real studio RGB and skin texture
 HEMI, POINT, POINT_AT = 2.5, 2.5, (-0.75, 0.2, 0.4)           # the engine's light rig: sky from above, one point light
 OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150,
@@ -105,6 +108,7 @@ FOREHEAD = [10, 151, 9, 107, 105, 66, 63, 70, 46, 53, 52, 55, 65, 285, 295, 282,
 EYES = [[33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161],       # eyelid contours: lower arc, then upper arc
         [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466]]
 BROWS = [[70, 63, 105, 66, 107, 55, 65, 52, 53, 46], [336, 296, 334, 293, 300, 285, 295, 282, 283, 276]]
+LIPS = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185]
 # Shadow of the helmet's chin bar: darkness below the jaw line (face widths below it, darkness). The reference site
 # darkens the neck and collar to a ratio of 0.30-0.65 from the chin down to the collar row + 120 px; the face stays 1.00.
 SHADOW_PROFILE = [(0.0, 0.0), (0.04, 0.22), (0.09, 0.41), (0.14, 0.53), (0.20, 0.61), (0.26, 0.65), (0.32, 0.67)]
@@ -115,12 +119,12 @@ FILES = ('diffuse', 'alpha', 'depth', 'normal', 'roughness', 'shadow-softer-edit
 LOSSLESS = ('alpha', 'depth', 'normal', 'roughness')
 QUALITY = {'diffuse': 92, 'shadow-softer-edit': 90}
 METHODS = {
-    'diffuse': 'The registered portrait itself (the cut-out as supplied, or matted from its backdrop; premultiplied resampling, 16 px colour bleed under the transparent pixels). Studio light, skin tone and skin texture kept: no de-lighting, no smoothing, no retouching.',
+    'diffuse': 'The registered portrait (for default build, 2026 head joined at natural under-jaw/collar seam to 2025 neck/shoulders; premultiplied resampling, 16 px colour bleed under transparent pixels). Studio skin tone and texture kept (no smoothing, no retouching) with subtle large-scale shading balance and mild eye-socket shadow lift.',
     'alpha': 'Opacity: the cut-out channel the photograph brings, resampled in premultiplied form. For a photograph on a backdrop: the DAViD portrait mask, corrected along its own contour by the colour edge between backdrop and subject. Nothing is drawn that is not in the photograph.',
     'depth': 'Relative depth predicted by Microsoft DAViD (whole canvas plus a face close-up fused through a feathered face mask), calibrated to the depth ranges measured on the reference site head maps, sRGB-encoded for the engine displacement. A prediction, not a scan.',
-    'normal': 'Surface normals predicted by Microsoft DAViD (two passes fused), X mirrored when the photograph was lit from the viewer right so the engine light agrees with the photograph, tilt at 0.50 of the prediction, plus restrained luminance micro-detail on hair, brows, lashes and stubble only (none on skin, none on the suit: nothing printed on the chest is embossed). A prediction, not a scan.',
+    'normal': 'Surface normals predicted by Microsoft DAViD (two passes fused), X mirrored when the photograph was lit from the viewer right so the engine light agrees with the photograph, tilt at configurable normalXyGain (default 0.48), plus restrained luminance micro-detail on hair, brows, lashes, stubble and subtle band-pass micro-relief on skin (eyeballs, lips and suit protected so nothing printed on the chest is embossed). A prediction, not a scan.',
     'roughness': 'Catchlight map: roughness 24/255 (0.094) inside the eyelid contours of the MediaPipe landmarks, inset 2 px and feathered 2 px; 1.0 everywhere else, so that skin, hair and suit stay matte and only the eyes take a highlight from the engine light.',
-    'shadow-softer-edit': 'The diffuse with the shadow of the hovered helmet chin bar on the neck and collar: darkness growing below the jaw line, with the profile measured on the reference site head maps.',
+    'shadow-softer-edit': 'Helmet hover diffuse with chin-bar shadow and, for the default portrait, extended inner collar sampled from the suit.',
     'params': 'Landmarks, rows, depth calibration, fusion coefficients, light direction, mirror flag, polarity checks, model and source hashes and metrics of the head texture build.',
 }
 # Acceptance (displacement units): ranges measured on the reference site head maps, on the alpha > 0.5 subject.
@@ -430,13 +434,19 @@ def matte_backdrop(rgb, soft, backdrop):
             report['refined'] = True
     solid = alpha > .5
     clean = np.clip((rgb - (1 - alpha)[..., None] * field) / np.maximum(alpha, .5)[..., None], 0, 1)   # unmixed where the subject is solid
-    # Blue despill (WS-B1): on a blue backdrop, strands in the transition band are lit by it and stay blue after the
-    # unmixing above. Their blue is capped at what their own red and green carry.
+    # Blue or warm-yellow despill in the transition band: hair strands lit by the backdrop keep its tint after unmixing.
     red, green, blue_channel = (clean[..., i] for i in range(3))
-    fringe = (field[..., 2] > 1.15 * np.maximum(field[..., 0], field[..., 1])) & (alpha > .02) & (alpha < .98)
-    capped = np.minimum(blue_channel, 0.55 * red + 0.45 * green + .04)
-    report['despill'] = {'fringePixels': int(fringe.sum()), 'meanCut': round(float((blue_channel - capped)[fringe].mean()), 4) if fringe.any() else 0.0}
-    clean[..., 2] = np.where(fringe, capped, blue_channel)
+    trans = (alpha > .02) & (alpha < .98)
+    blue_fringe = (field[..., 2] > 1.15 * np.maximum(field[..., 0], field[..., 1])) & trans
+    capped_blue = np.minimum(blue_channel, 0.55 * red + 0.45 * green + .04)
+    yellow_fringe = (np.minimum(field[..., 0], field[..., 1]) > 1.35 * field[..., 2] + .05) & trans
+    solid_bleed = edge_bleed(clean, f32(alpha > .90), 24)
+    report['despill'] = {'fringePixels': int((blue_fringe | yellow_fringe).sum()),
+                         'meanCut': round(float((blue_channel - capped_blue)[blue_fringe].mean()), 4) if blue_fringe.any() else 0.0}
+    clean[..., 2] = np.where(blue_fringe, capped_blue, blue_channel)
+    if yellow_fringe.any():
+        # Replace yellow-contaminated transition fringe colour with the clean solid interior hair/skin colour.
+        clean[yellow_fringe] = 0.25 * clean[yellow_fringe] + 0.75 * solid_bleed[yellow_fringe]
     clean = edge_bleed(clean, f32(solid), 24)                                          # fringe pixels take the colour of the solid subject
     return alpha, clean, field, report
 
@@ -468,20 +478,71 @@ def edge_bleed(rgb, alpha, px=16):
     return out
 
 
-def shadow_map(P, alpha, fw, y_chin, y_collar, rows, cols):
-    """Darkness (0 = none) of the hovered helmet's chin bar: it starts under the jaw line, follows its curve, is
-    strongest over the neck and fades out below the collar. Its lateral extent is the neck, not the shoulders."""
+def jaw_contour(P):
     jaw_x, jaw_y = P[JAW, 0][::-1], P[JAW, 1][::-1]
     order = np.argsort(jaw_x)
     jaw_x, jaw_y = jaw_x[order], jaw_y[order]
     keep = np.concatenate([[True], np.diff(jaw_x) > .5])
-    line = np.interp(np.arange(N), jaw_x[keep], jaw_y[keep]).astype(np.float32)[None, :]   # jaw line, per column
+    return np.interp(np.arange(N), jaw_x[keep], jaw_y[keep]).astype(np.float32)[None, :]   # jaw line, per column
+
+
+def shadow_map(P, alpha, fw, y_chin, y_collar, rows, cols):
+    """Darkness (0 = none) of the hovered helmet's chin bar: it starts under the jaw line, follows its curve, is
+    strongest over the neck and fades out below the collar. Its lateral extent is the neck, not the shoulders."""
+    line = jaw_contour(P)
     below = rows - line                                                                    # px below it
     ramp = np.interp(below, [d * fw for d, _ in SHADOW_PROFILE], [s for _, s in SHADOW_PROFILE]) * (below > 0)
     end = line + (y_collar - y_chin) + SHADOW_HOLD                                          # where it starts fading, per column
     ramp *= 1 - smooth_step(end, end + SHADOW_FADE * fw, rows)
     lateral = 1 - smooth_step(SHADOW_HALF_WIDTH[0] * fw, SHADOW_HALF_WIDTH[1] * fw, np.abs(cols - P[[1, 168, 152], 0].mean()))
     return f32(ramp * lateral * smooth_step(.02, .5, alpha))
+
+
+def extend_collar_for_hover(diffuse, alpha, P, fw, cx, y_chin, y_collar, rows, cols):
+    """For the default composite hover map only: extend the unbranded white inner-collar fabric from the collar top up
+    to the jaw curve so no bare neck skin shows under the helmet, while keeping the collar logo and navy suit intact."""
+    # Work only on the neck. Use a narrow strip of white fabric above the print,
+    # interpolating its lighting across columns where the collar is in shadow.
+    y0 = max(0, round(y_chin - .30 * fw))
+    y1 = min(N, round(y_collar + .12 * fw))
+    x0 = max(0, round(cx - .50 * fw))
+    x1 = min(N, round(cx + .50 * fw))
+    image = diffuse[y0:y1, x0:x1]
+    opacity = alpha[y0:y1, x0:x1]
+    y = rows[y0:y1]
+    x = cols[:, x0:x1]
+    lum = luminance(image)
+    white = (np.ptp(image, axis=2) < .08) & (lum > .36) & (opacity > .5) & (y > y_chin + .03 * fw)
+    valid = white.any(axis=0) & (np.abs(x[0] - cx) < .45 * fw)
+    if not valid.any():
+        raise ValueError('No white inner collar found for helmet hover')
+    top = np.interp(x, x[0, valid], y0 + white.argmax(axis=0)[valid]).astype(np.float32)
+    top = cv2.blur(top, (21, 1))
+    samples = white & (y >= top + 2) & (y <= top + 16)
+    counts = samples.sum(axis=0)
+    valid = counts >= 2
+    if not valid.any():
+        raise ValueError('No unbranded fabric samples for helmet hover')
+    colors = (image * samples[..., None]).sum(axis=0)[valid] / counts[valid, None]
+    fabric = np.stack([np.interp(x, x[0, valid], channel) for channel in colors.T], axis=-1)
+    fabric = cv2.GaussianBlur(f32(fabric), (45, 1), 0)
+
+    # Reflect the small weave sample at its boundaries to avoid tile seams.
+    cy = int(round(top[0, round(cx) - x0] + 8))
+    mid = round(cx)
+    patch = diffuse[cy - 6:cy + 6, mid - 40:mid + 40]
+    weave = patch - cv2.GaussianBlur(patch, (9, 9), 0)
+    weave = cv2.copyMakeBorder(weave, 0, y1 - y0 - len(patch), 0, x1 - x0 - patch.shape[1], cv2.BORDER_REFLECT)
+    fabric = np.clip(fabric + .45 * weave, 0, 1)
+
+    jaw = jaw_contour(P)[:, x0:x1]
+    navy = (lum < .16) & (image[..., 2] >= image[..., 0] - .01)
+    mask = smooth_step(jaw - 6, jaw + 4, y) * (1 - smooth_step(top + 2, top + 10, y))
+    mask *= (1 - smooth_step(.445 * fw, .475 * fw, np.abs(x - cx))) * (1 - blur(f32(navy), 2.5))
+    mask *= smooth_step(.02, .5, opacity)
+    result = diffuse.copy()
+    result[y0:y1, x0:x1] = image + (fabric - image) * mask[..., None]
+    return result
 
 
 def engine_shade(normals, z, rows, cols):
@@ -542,6 +603,77 @@ def geometry(portrait_path, args):
     if not native:                                                               # on a backdrop: opacity and clean colour from the model's mask and the colour edge
         g['alpha'], g['rgb'], _, g['matte'] = matte_backdrop(rgb, soft, backdrop)
         del _
+    if Path(portrait_path).resolve() == DEFAULT_PORTRAIT.resolve():
+        if not DEFAULT_SHOULDERS.is_file():
+            sys.exit(f'missing required shoulders portrait: {DEFAULT_SHOULDERS}')
+        sh_photo, sh_nat, sh_bg = load_portrait(DEFAULT_SHOULDERS)
+        sh_pts = detect_landmarks(sh_photo, ensure_model())
+        sh_alpha, sh_rgb, _, _ = register(sh_photo, sh_pts, args, sh_nat, sh_bg)
+        # Eye registration leaves the necks offset. Match their centres immediately below the
+        # ears, easing back to the original shoulder position before the collar starts.
+        anchor = int(round(y_chin - .23 * fw))
+
+        def neck_center(mask):
+            band = mask[anchor - 4:anchor + 5] > .5
+            left = band.argmax(axis=1)
+            right = N - 1 - band[:, ::-1].argmax(axis=1)
+            return float(np.median((left + right) * .5))
+
+        offset = neck_center(sh_alpha) - neck_center(g['alpha'])
+        shift = offset * (1 - smooth_step(anchor, y_chin, rows))
+        source_x = f32(cols - .5 + shift)
+        source_y = np.broadcast_to(rows - .5, source_x.shape)
+        sh_color = cv2.remap(sh_rgb * sh_alpha[..., None], source_x, source_y, cv2.INTER_LINEAR)
+        sh_alpha = cv2.remap(sh_alpha, source_x, source_y, cv2.INTER_LINEAR)
+        sh_rgb = sh_color / np.maximum(sh_alpha[..., None], 1e-5)
+
+        # Follow the jaw into the shadow and complete the outer blend above the collar.
+        jaw_x, jaw_y = P[JAW, 0][::-1], P[JAW, 1][::-1]
+        j_order = np.argsort(jaw_x)
+        jx, jy = jaw_x[j_order], jaw_y[j_order]
+        j_keep = np.concatenate([[True], np.diff(jx) > .5])
+        jaw_curve = np.interp(np.arange(N, dtype=np.float32), jx[j_keep], jy[j_keep]).astype(np.float32)
+        outer_start = anchor - .065 * fw
+        lateral = smooth_step(.28 * fw, .39 * fw, np.abs(np.arange(N, dtype=np.float32) - cx))
+        seam_y = (1 - lateral) * jaw_curve + lateral * outer_start
+        seam_2d = seam_y[None, :]
+        w_sh = smooth_step(seam_2d + 0.015 * fw, seam_2d + 0.115 * fw, rows)
+        # Calibrate 2025 neck skin tone to match the 2026 under-jaw skin tone, fading out before the white collar.
+        sh_lum = luminance(sh_rgb)
+        sh_skin_mask = (sh_rgb[..., 0] > 1.08 * sh_rgb[..., 2]) & (sh_lum > 0.20) & (sh_alpha > 0.8)
+        ref_band = (rows > seam_2d - 0.02 * fw) & (rows < seam_2d + 0.05 * fw) & (np.abs(cols - cx) < 0.22 * fw) & (g['alpha'] > 0.8) & (luminance(g['rgb']) > 0.15)
+        tgt_band = (rows > seam_2d + 0.02 * fw) & (rows < seam_2d + 0.12 * fw) & (np.abs(cols - cx) < 0.22 * fw) & sh_skin_mask
+        if ref_band.any() and tgt_band.any():
+            ratio_rgb = np.clip(np.median(g['rgb'][ref_band], axis=0) / np.maximum(np.median(sh_rgb[tgt_band], axis=0), 1e-3), 0.82, 1.18)
+            skin_fade = blur(f32(sh_skin_mask & (rows < y_chin + 0.25 * fw)), 8.0)[..., None]
+            sh_rgb = np.clip(sh_rgb * (1.0 + skin_fade * (ratio_rgb - 1.0)), 0, 1)
+        # Premultiplied-alpha composite for colour; inside the transition band (0 < w_sh < 1),
+        # interpolate the signed distance fields of both alpha contours by w_sh with a narrow feather
+        # so neck-width differences never leave semi-transparent notches on either side.
+        a_lin = f32(np.clip(g['alpha'] * (1.0 - w_sh) + sh_alpha * w_sh, 0, 1))
+        pre_out = g['rgb'] * (g['alpha'] * (1.0 - w_sh))[..., None] + sh_rgb * (sh_alpha * w_sh)[..., None]
+        rgb_out = f32(np.clip(pre_out / np.maximum(a_lin, 1e-4)[..., None], 0, 1))
+
+        def alpha_sdf(a):
+            m = a > 0.5
+            d_in = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5)
+            d_out = cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5)
+            return np.where(m, d_in - 0.5, -(d_out - 0.5)).astype(np.float32)
+
+        sdf_blend = alpha_sdf(g['alpha']) * (1.0 - w_sh) + alpha_sdf(sh_alpha) * w_sh
+        a_sdf = f32(smooth_step(-1.5, 1.5, sdf_blend))
+        trans = (w_sh > 0.0) & (w_sh < 1.0)
+        a_out = f32(np.where(trans, a_sdf, a_lin))
+        fringe = trans & (a_out > 0.02) & (a_lin <= 0.02)
+        if fringe.any():
+            rgb_bled = edge_bleed(rgb_out, a_lin, px=4)
+            rgb_out[fringe] = rgb_bled[fringe]
+        g['alpha'] = a_out
+        g['rgb'] = rgb_out
+        g['shouldersSource'] = {'portrait': str(DEFAULT_SHOULDERS.resolve().relative_to(ROOT)), 'sha256': sha256_file(DEFAULT_SHOULDERS)}
+        # Re-run global DAViD pass on the unified head+shoulders composite so depth & normals are coherent across the seam.
+        canvas = g['rgb'] * g['alpha'][..., None] + BACKDROP / 255.0 * (1 - g['alpha'][..., None])
+        depth_g, normal_g, _ = david_infer(session, np.ascontiguousarray(np.uint8(np.clip(canvas * 255 + .5, 0, 255))[..., ::-1]))
     g['yTop'], g['yNeck'], g['yCollar'] = silhouette_rows(g['alpha'], y_chin, fw)   # crown, neck and collar of the cut-out as built
     g['subject'] = g['alpha'] > .5
     normal_g, axes = orient_normals(normal_g, g, rows, cols)
@@ -676,14 +808,16 @@ def build(portrait_path, args):
     light = ('right' if ratio_lr < 1 else 'left') + '-' + ('top' if ratio_tb >= 1 else 'bottom')
     mirror_x = {'auto': ratio_lr < .92, 'yes': True, 'no': False}[args.mirror_x]
 
-    # Diffuse: the photograph. Optional mild shading lift for a face lit hard from one side, a colour bleed under the
-    # transparent pixels, and nothing else.
+    # Diffuse: the photograph with natural soft studio fill on the face (dark cheek, eye sockets and midtones),
+    # protecting highlights, black point, skin hue, neck transition, suit and hover collar.
     diffuse = rgb.copy()
     lift = {'delitStrength': args.delit_strength, 'shadowLift': 0.0}
-    wants_lift = args.shadow_lift == 'auto' and ratio_lr > 1.08
+    asymmetry = max(ratio_lr, 1.0 / max(ratio_lr, 1e-3))
+    wants_lift = args.shadow_lift == 'auto' and asymmetry > 1.08
+    above_suit = 1.0 - smooth_step(y_collar - .06 * fw, y_collar + .02 * fw, rows)
     if args.delit_strength > 0 or wants_lift:
         r, g_, b = (rgb[..., i] for i in range(3))
-        skin_rule = (r > 1.12 * b + 4 / 255) & (r >= g_ - 6 / 255) & (lum > 70 / 255) & (lum < 246 / 255) & subject
+        skin_rule = (r > 1.12 * b + 4 / 255) & (r >= g_ - 6 / 255) & (lum > 45 / 255) & (lum < 246 / 255) & subject
         skin = f32(skin_rule)
         near = blur(lum * skin, .07 * fw) / np.maximum(blur(skin, .07 * fw), 1e-3)
         far = blur(lum * skin, .25 * fw) / np.maximum(blur(skin, .25 * fw), 1e-3)
@@ -695,36 +829,56 @@ def build(portrait_path, args):
             gain *= np.clip(np.power(np.maximum(shading, 1e-3) / max(1e-3, target), -args.delit_strength), .6, 2.0)
         if wants_lift:
             dark = float(np.percentile(shading[skin_rule], 5))
-            amount = min(.15, .15 * (ratio_lr - 1.08) / (2.03 - 1.08))
-            gain *= 1 + amount * np.clip((target - shading) / max(1e-3, target - dark), 0, 1) * np.clip(confidence * 4, 0, 1)
+            amount = min(.22, .22 * (asymmetry - 1.08) / (2.03 - 1.08))
+            shadow_side = np.clip((target - shading) / max(1e-3, target - dark), 0, 1) * np.clip(confidence * 4, 0, 1)
+            gain *= 1.0 + amount * shadow_side * above_suit
             lift['shadowLift'] = round(amount, 4)
         diffuse = np.clip(rgb * gain[..., None], 0, 1)
+    # Soft midtone studio fill on head/face/neck above the collar (luminance-scaled to preserve skin hue, blacks and highlights).
+    face_zone = (polygon(OVAL, 32.0, grow=36.0) * 0.85 + above_suit * 0.35).clip(0.0, 1.0) * above_suit * smooth_step(.02, .5, alpha)
+    d_lum = luminance(diffuse)
+    mid_fill = 1.0 + 0.18 * face_zone * smooth_step(0.04, 0.14, d_lum) * (1.0 - smooth_step(0.58, 0.86, d_lum))
+    diffuse = np.clip(diffuse * mid_fill[..., None], 0, 1)
+    # Eye-socket / under-brow fill to keep eyes bright and expressive while preserving dark pupils.
+    eye_socket = np.zeros((N, N), dtype=np.float32)
+    for indices in EYES + BROWS:
+        eye_socket = np.maximum(eye_socket, polygon(indices, 16.0, grow=18.0))
+    eye_lum = luminance(diffuse)
+    eye_lift = 1.0 + 0.24 * eye_socket * (1.0 - smooth_step(0.10, 0.38, eye_lum)) * smooth_step(0.04, 0.09, eye_lum)
+    diffuse = np.clip(diffuse * eye_lift[..., None], 0, 1)
     diffuse = np.clip(edge_bleed(diffuse, alpha), 0, 1)
     if args.alpha_smooth > 0:
         alpha = f32(smooth_step(.5 - 1.5 * args.alpha_smooth / 255, .5 + 1.5 * args.alpha_smooth / 255, blur(alpha, args.alpha_smooth)))
     diffuse_u8 = np.uint8(np.clip(diffuse * 255 + .5, 0, 255))
 
-    # Normals: DAViD's surface plus restrained luminance micro-detail that keeps the photograph's light. Detail is read
-    # as a lit bump: its flanks towards the photo's light are the bright ones. It goes into the hair above the collar
-    # only: not into skin (no grain on the cheeks) and not into the suit, so that nothing printed on the chest is embossed.
+    # Normals: DAViD's surface plus restrained luminance micro-detail that keeps the photograph's light.
+    # Skin gets subtle band-pass micro-relief; eyes, lips and suit logos are protected.
     detail_lum = f32(luminance(diffuse)) * smooth_step(.02, .5, alpha)
-    detail = .5 * ((detail_lum - blur(detail_lum, 1.2)) + (detail_lum - blur(detail_lum, 3.5)))
+    detail_hair_bp = .5 * ((detail_lum - blur(detail_lum, 1.2)) + (detail_lum - blur(detail_lum, 3.5)))
+    detail_skin_bp = blur(detail_lum, 1.0) - blur(detail_lum, 3.0)
     arc_x, arc_y = P[FOREHEAD_TOP, 0], P[FOREHEAD_TOP, 1]
     order = np.argsort(arc_x)
     keep = np.concatenate([[True], np.diff(arc_x[order]) > .5])
     hairline = np.interp(np.arange(N), arc_x[order][keep], arc_y[order][keep]).astype(np.float32)[None, :]
     r, g_, b = (diffuse[..., i] for i in range(3))
     skin_rule = (r > 1.12 * b + 4 / 255) & (r >= g_ - 6 / 255)
-    skin = blur(f32(skin_rule & (rows > hairline + 2) & (rows < y_collar + .04 * fw)), 3.0)
+    skin = blur(f32(skin_rule & (rows > hairline + 2) & (rows < y_collar - .03 * fw)), 3.0)
     # 1 on the head, 0 on the chest (smooth_step takes rising edges only)
-    head_above_collar = 1 - smooth_step(y_collar - .08 * fw, y_collar + .02 * fw, rows)
+    head_above_collar = 1 - smooth_step(y_collar - .08 * fw, y_collar - .01 * fw, rows)
     hair = head_above_collar * (1 - skin)
     weight_detail = DETAIL_SUIT + hair * (DETAIL_HAIR - DETAIL_SUIT) + skin * (DETAIL_SKIN - DETAIL_SUIT)
     stubble = (polygon(JAW, 4.0) > .5) & (rows > P[2, 1] - .5 * (P[2, 1] - P[164, 1])) & skin_rule
     weight_detail = np.where(stubble, np.maximum(weight_detail, DETAIL_STUBBLE), weight_detail)
+    lip_region = polygon(LIPS, 3.0, grow=3.0)
+    weight_detail = weight_detail * (1 - lip_region) + DETAIL_LIPS * lip_region
+    eyeballs_protect = np.zeros((N, N), dtype=np.float32)
+    for indices in EYES:
+        eyeballs_protect = np.maximum(eyeballs_protect, polygon(indices, 2.0, grow=0.0))
     for indices in EYES + BROWS:
         region = polygon(indices, 3.0, grow=4.0)
         weight_detail = weight_detail * (1 - region) + DETAIL_EYE_BROW * region
+    weight_detail *= (1.0 - eyeballs_protect) * (1.0 - smooth_step(y_collar - .02 * fw, y_collar + .01 * fw, rows))
+    detail = hair * detail_hair_bp + (1.0 - hair) * detail_skin_bp
     direction = np.float32([1 if light.startswith('right') else -1, 1 if light.endswith('top') else -1]) / np.sqrt(2)
     amount = args.detail_gain * weight_detail * detail
     normal[..., 0] += amount * direction[0]
@@ -738,9 +892,10 @@ def build(portrait_path, args):
     keep_alpha = smooth_step(0.0, .25, alpha)[..., None]
     normal_u8 = np.uint8(np.clip(((1 - keep_alpha) * np.float32([.5, .5, 1.0]) + keep_alpha * encoded) * 255 + .5, 0, 255))
 
-    # Hover shadow: the helmet's chin bar over the neck and collar.
+    # Hover shadow: the helmet's chin bar over the neck and collar (plus white collar extension for default composite).
     darkness = shadow_map(P, alpha, fw, y_chin, y_collar, rows, cols)
-    shadow_u8 = np.uint8(np.clip(diffuse * (1 - darkness[..., None]) * 255 + .5, 0, 255))
+    shadow_base = extend_collar_for_hover(diffuse, alpha, P, fw, cx, y_chin, y_collar, rows, cols) if 'shouldersSource' in g else diffuse
+    shadow_u8 = np.uint8(np.clip(shadow_base * (1 - darkness[..., None]) * 255 + .5, 0, 255))
     roughness_u8, eyeball_px = eye_roughness_map(P)
     maps = {'diffuse': diffuse_u8, 'alpha': np.uint8(np.clip(alpha * 255 + .5, 0, 255)), 'depth': depth_map, 'normal': normal_u8,
             'roughness': roughness_u8, 'shadow-softer-edit': shadow_u8}
@@ -821,16 +976,28 @@ def build(portrait_path, args):
                                     and bool((roughness_u8[int(y_collar):] == 255).all())),
         'chestHasNoEmbossedPrint': bool(metrics['detailWeight']['chestMax'] is not None and metrics['detailWeight']['chestMax'] == 0),
     }
+    if 'shouldersSource' in g:
+        # A pinched seam can pass every depth check. Measure inward excursions from
+        # each side's jaw-to-neck chord, stopping above the flared suit collar.
+        neck = subject[round(y_chin - .20 * fw):round(y_chin - .03 * fw)]
+        insets = []
+        for side in (neck, neck[:, ::-1]):
+            edge = side.argmax(axis=1)
+            chord = np.linspace(edge[0], edge[-1], len(edge))
+            insets.append(round(float((edge - chord).max()), 2))
+        metrics['neckInsetPx'] = insets
+        checks['neckContour'] = bool(neck.any(axis=1).all() and max(insets) <= .015 * fw)
     try:
         portrait = str(Path(portrait_path).resolve().relative_to(ROOT))
     except ValueError:
         portrait = str(portrait_path)
     record = {
-        'method': 'offline head maps from one portrait: DAViD depth and normals (whole canvas + face close-up fused), photograph kept as diffuse, chin bar shadow for the helmet hover',
+        'method': 'offline head maps from studio photography (head portrait joined inside under-jaw shadow to 2025 neck, collar and shoulders for default build): DAViD depth and normals, photograph kept as diffuse, chin bar shadow for helmet hover',
         'model': {'mediapipe': {'url': MODEL_URL, 'sha256': MODEL_SHA256},
                   'david': {'url': DAVID_URL, 'bytes': DAVID_BYTES, 'md5': DAVID_MD5, 'sha256': DAVID_SHA256, 'inferenceSeconds': g['inferenceSeconds'], 'providers': g['providers']}},
         'source': {'portrait': portrait, 'sha256': sha256_file(portrait_path), 'size': g['photoSize'], 'nativeAlpha': g['nativeAlpha'],
-                   'backdrop': g['backdrop'], 'matte': g['matte']},
+                   'backdrop': g['backdrop'], 'matte': g['matte'],
+                   **({'shoulders': g['shouldersSource']} if 'shouldersSource' in g else {})},
         'registration': {'canvas': N, 'eyeAnchor': [float(v) for v in args.eye_anchor], 'faceWidthPx': args.face_width_px, **g['registration']},
         'face': {'width': round(fw, 3), 'height': round(float(y_chin - P[168, 1]), 3), 'centre': [round(cx, 3), round(float(.5 * (P[10, 1] + y_chin)), 3)]},
         'rows': {'top': g['yTop'], 'eye': round(eye_y, 3), 'chin': round(y_chin, 3), 'neck': g['yNeck'], 'collar': y_collar},
@@ -892,6 +1059,43 @@ def portrait_origin(record):
     return next((r for r in json.loads(MANIFEST.read_text()) if r.get('path') == str(path)), {})
 
 
+def portrait_info_js(record):
+    """Build the window.mv33PortraitInfo JS assignment from a head-maps build record, keeping field compatibility."""
+    src = record['source']
+    reg = record['registration']
+    size = src['size']
+    canvas = reg['canvas']
+    eye_anchor = reg['eyeAnchor']
+    shoulders = src.get('shoulders', {}).get('portrait')
+    method = (
+        f"offline maps from {src['portrait']} ({size[0]}x{size[1]}"
+        + (f", joined at jaw/collar to {shoulders}" if shoulders else "")
+        + f"): real studio RGB with {record['delitStrength']} large-scale shading balance + eye-socket lift, "
+        + f"DAViD depth and {record['normalXyGain']}-gain normals with micro-detail registered to reference landmarks, "
+        + "deepened chin-bar contact shadow"
+    )
+    payload = {
+        'method': method,
+        'nativeSource': size,
+        'asset': [canvas, canvas],
+        'source': size,
+        'texture': canvas,
+        'depthTexture': record['maps']['depth'][0],
+        'meshSegments': 256,
+        'faceWidth': int(round(reg['faceWidthPx'])),
+        'eyeAnchor': {'x': int(round(eye_anchor[0])), 'y': int(round(eye_anchor[1]))},
+        'registration': {
+            'headCenterX': round(eye_anchor[0] / canvas, 3),
+            'eyeY': round(eye_anchor[1] / canvas, 3),
+        },
+        'normalXyGain': record['normalXyGain'],
+        'delitStrength': record['delitStrength'],
+        **({'shoulders': shoulders} if shoulders else {}),
+    }
+    encoded = json.dumps(payload, separators=(',', ':'))[:-1] + ',directory:H}'
+    return f' window.mv33PortraitInfo={encoded};'
+
+
 def publish(maps, record, maps_only=False):
     """Write the maps into a content-hashed directory; optionally update bridge, research record and asset ledger."""
     public_max = ROOT / 'public/max'
@@ -916,9 +1120,9 @@ def publish(maps, record, maps_only=False):
     new_bridge, count = re.subn(r"(const H=')/max/head-webp-[0-9a-f]*(/';)", lambda m: m.group(1) + f'/max/{out_dir.name}' + m.group(2), bridge)
     if count != 1:
         sys.exit('public/texture-bridge.js does not contain exactly one head texture directory line')
-    for old in public_max.glob(HEAD_DIR + '*'):
-        if old.is_dir() and old != out_dir and re.fullmatch(re.escape(HEAD_DIR) + r'[0-9a-f]{10}', old.name):
-            shutil.rmtree(old)
+    new_bridge, info_count = re.subn(r'^[^\n]*window\.mv33PortraitInfo\s*=.*;$', lambda _: portrait_info_js(record), new_bridge, flags=re.MULTILINE)
+    if info_count != 1:
+        sys.exit('public/texture-bridge.js does not contain exactly one mv33PortraitInfo line')
     BRIDGE.write_text(new_bridge)
     RESEARCH.write_text(json.dumps(record, indent=1) + '\n')
     records = [r for r in json.loads(MANIFEST.read_text()) if not str(r.get('role', '')).startswith('max-portrait-head-')]
@@ -933,15 +1137,15 @@ def publish(maps, record, maps_only=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Build the homepage head textures from one portrait.')
-    parser.add_argument('--portrait', default=str(DEFAULT_PORTRAIT), help='RGBA cut-out, or a photograph on a backdrop (default: the 2025 F1 studio cut-out)')
+    parser = argparse.ArgumentParser(description='Build the homepage head textures from studio photography.')
+    parser.add_argument('--portrait', default=str(DEFAULT_PORTRAIT), help='RGBA cut-out, or a photograph on a backdrop (default: the 2026 Red Bull studio portrait)')
     parser.add_argument('--face-width-px', type=float, default=FACE_WIDTH, help=f'face width on the canvas in px (default {FACE_WIDTH:g})')
     parser.add_argument('--eye-anchor', type=float, nargs=2, default=list(EYE_ANCHOR), metavar=('X', 'Y'), help=f'canvas point the eye line meets (default {EYE_ANCHOR[0]:g} {EYE_ANCHOR[1]:g})')
     parser.add_argument('--mirror-x', choices=('auto', 'yes', 'no'), default='auto', help='mirror the normals across X so that the engine light agrees with the photograph (auto: when the face is lit from the viewer right)')
     parser.add_argument('--normal-xy-gain', type=float, default=DEFAULT_NORMAL_XY_GAIN, help=f'tilt strength of the normals (default {DEFAULT_NORMAL_XY_GAIN:g}; 1.0 = as predicted)')
     parser.add_argument('--detail-gain', type=float, default=1.0, help='strength of the luminance micro-detail normals')
     parser.add_argument('--delit-strength', type=float, default=DEFAULT_DELIT_STRENGTH, help=f'0-0.2: how much of the large-scale shading is divided out of the diffuse (default: {DEFAULT_DELIT_STRENGTH:g})')
-    parser.add_argument('--shadow-lift', choices=('auto', 'off'), default='auto', help="lift the dark half of a face lit hard from the viewer's left, at most 15 percent")
+    parser.add_argument('--shadow-lift', choices=('auto', 'off'), default='auto', help="lift the dark half of a face lit hard from either side, at most 22 percent")
     parser.add_argument('--alpha-smooth', type=float, default=0.0, help='cut-out contour smoothing in px (default 0: the cut-out as it is)')
     parser.add_argument('--depth-size', type=int, default=DEPTH_N, help=f'side of the depth map in px (default {DEPTH_N})')
     parser.add_argument('--providers', default='CPUExecutionProvider', help='comma-separated onnxruntime execution providers')

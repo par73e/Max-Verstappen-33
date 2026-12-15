@@ -1,8 +1,34 @@
 [
   {
-    "id": "cand-1-f1-2025-front-rgba",
+    "id": "cand-0-rb-2026-kxube9",
     "rank": 1,
     "recommended": true,
+    "file": "rb-2026-kxube9.png",
+    "label": "2026 Oracle Red Bull Racing Official Portrait (460 px Native Face Width)",
+    "url": "https://img.redbull.com/images/redbullcom/2026/1/14/kxube9xwn3u5bfcxllfa/max-verstappen-2026-oracle-red-bull-racing",
+    "source": "https://www.redbullracing.com/int-en/drivers/max-verstappen",
+    "suit": "2026 Oracle Red Bull Ford Racing (head/jaw only; joined inside under-jaw shadow to f1-2025-front-rgba.png neck and shoulders)",
+    "rights": "许可未核实（非开源，取自 Oracle Red Bull Racing 官网车手宣传页，仅作研究与静态展示核验）。",
+    "notes": "Highest native face width (457-460 px) and crisp facial detail. Opaque warm-yellow studio backdrop matted with yellow despill; levelled (+2.65 deg); head joined inside the under-jaw shadow seam to f1-2025-front-rgba.png neck, collar and complete shoulders (premultiplied alpha) to avoid cut shoulders and raised fist/watch.",
+    "mode": "RGBA",
+    "size": [
+      1080,
+      1920
+    ],
+    "bytes": 3599167,
+    "sha256": "7ce1ce5cd4f2af335f5566c7e3f006f09e538f37100fe9f19dfc7adf3e062882",
+    "metrics": {
+      "nativeFaceWidthPx": 457.4,
+      "rollDeg": -2.65,
+      "yawSymmetry": 1.118,
+      "leftRightLumRatio": 0.66,
+      "laplacianSharpness": 818.9
+    }
+  },
+  {
+    "id": "cand-1-f1-2025-front-rgba",
+    "rank": 2,
+    "recommended": false,
     "file": "f1-2025-front-rgba.png",
     "label": "2025 Official F1 Front Studio Cutout (24-bit RGBA)",
     "url": "https://media.formula1.com/image/upload/f_png,q_100/v1740000001/common/f1/2025/redbullracing/maxver01/2025redbullracingmaxver01front.png",

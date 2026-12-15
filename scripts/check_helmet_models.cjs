@@ -123,13 +123,42 @@ const main = async () => {
   for (const token of [
     'this.homeEnv=hdri.studio||hdri.faded||hdri.light',
     "return this.sourceFit?'OFF+BRAND reference geometry / Max 2023 reconstructed livery'",
-    'float scan=pow(band,4.0)*smoothstep(0.0,edge,1.0-band)*0.1;float base=0.045;',
+    'float scan=pow(band,4.0)*smoothstep(0.0,edge,1.0-band)*0.1;float base=0.0;',
     "if (!mesh.isMesh || mesh.name === 'plastic') return;",
     'destroy(){',
     'if(this.disposed)return;',
   ]) {
     assert(source.includes(token), 'scripts/helmet-scene.js: missing ' + token);
   }
+  const materials = fs.readFileSync(path.join(__dirname, '..', 'public', 'helmet-materials.js'), 'utf8');
+  const matWin = {};
+  new Function('window', materials)(matWin);
+  class StubPhysicalMaterial {
+    constructor() { this.color = { setHex() {}, copy() {} }; this.emissive = { copy() {} }; this.normalScale = { set() {}, copy() {} }; this.envMapRotation = { set() {} }; }
+    clone() { return new StubPhysicalMaterial(); }
+  }
+  const mockShell = {
+    name: 'helmet',
+    userData: { sourceFit: true },
+    material: { name: 'helmet', color: {}, emissive: {}, clone() { return new StubPhysicalMaterial(); } }
+  };
+  const compiledMat = matWin.mv33ApplyHelmetMaterial(mockShell, {}, 'season-2023', {
+    PhysicalMaterial: StubPhysicalMaterial,
+    offscreen: true,
+    homeShell: true,
+    roughnessMap: {},
+    metalnessMap: {},
+    frontArtwork: {}
+  });
+  const shader = {
+    uniforms: {},
+    vertexShader: '#include <common>\n#include <begin_vertex>',
+    fragmentShader: '#include <common>\n#include <map_fragment>\n#include <roughnessmap_fragment>\n#include <metalnessmap_fragment>\n#include <lights_physical_fragment>\n#include <opaque_fragment>'
+  };
+  compiledMat.onBeforeCompile(shader);
+  const coverMatch = shader.fragmentShader.match(/roughnessFactor\s*=\s*mix\(\s*roughnessFactor\s*,\s*([0-9]*\.?[0-9]+)\s*,\s*cover\s*\)/);
+  assert(coverMatch, 'public/helmet-materials.js: onBeforeCompile did not emit chin cover roughness mix');
+  assert(Math.abs(Number(coverMatch[1]) - matWin.MV33_HOME_SHELL.roughness) < 1e-6, `public/helmet-materials.js: chin cover roughness ${coverMatch[1]} !== MV33_HOME_SHELL.roughness ${matWin.MV33_HOME_SHELL.roughness}`);
   for (const token of ['nativeSchuberth', 'this.native', 'helmetNative', '__NATIVE_MODEL__', 'max-schuberth-2025-native']) assert(!source.includes(token), 'scripts/helmet-scene.js: the native hero is retired (' + token + ')');
   console.log('Helmet model changeover helpers: PASS');
 };

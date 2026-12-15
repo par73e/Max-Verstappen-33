@@ -117,7 +117,9 @@ wire=re.search(r'this\.wireframeMeshMaterial\s*=\s*new fQ\(\{.*?\n\s*\}\);',scen
 if not wire or re.search(r'depthWrite\s*:\s*(?:!1|false)',wire.group(0)):errors.append('scripts/helmet-scene.js: the wireframe material must write depth')
 # Homepage hero: the reconstructed 2023 shell (scripts/bake_source_fit_helmet.py), the model of the scroll scenes too, lit by the
 # homepage studio. ?helmet=artist fetches the artist's mesh when a scene asks for it.
-for token in ('supportsHalfFloatRT?.(this.gl.renderer.instance) ? vB : L0','{samples: 2, type: rtType}','[6.9,6.9,7.1]',"mesh.name === 'plastic') return",
+for token in ('supportsHalfFloatRT?.(this.gl.renderer.instance) ? vB : L0','{samples: 2, type: rtType}',
+              'this.instance.scale.set(6.9, 6.9, 7.1).multiplyScalar(1.01)',
+              'this.instance.position.set(0.0011, headY + 0.027, 0)',"mesh.name === 'plastic') return",
               "return !shell?'':shell.userData.sourceFit?'reference':'artist';",     # each model is known by its flag: scripts/check_helmet_models.cjs
               "if(own&&!assets.models[mv33HelmetSlot(own)])assets.models[mv33HelmetSlot(own)]=inUse;",      # the model the visit started on is loaded once
               "new URLSearchParams(location.search).get('helmet')||window.mv33HelmetBootParam,want=asked==='artist'?'artist':'reference';",
@@ -165,7 +167,7 @@ else:
   v_lo,v_hi,v_fl=map(float,visor_env_m.groups())
   if not (0.1<=v_lo<v_hi<=10.0 and 0.005<=v_fl<=0.5):
    errors.append(f'helmet-materials.js: visor environment lo={v_lo}, hi={v_hi}, floor={v_fl} out of valid range')
- for token in ('envMapRotation?.set(7.5*Math.PI/180,-12.5*Math.PI/180,0)',):
+ for token in ('envMapRotation?.set(home?2.5*Math.PI/180:7.5*Math.PI/180,home?0:-12.5*Math.PI/180,0)',):
   if token not in materials:errors.append(f'helmet-materials.js: missing {token}')
  # A scroll scene takes the reconstructed shell with the scene's own materials; its render plane and disco effect are left alone.
  for token in ("if(!mesh.isMesh||!mv33SceneHelmetParts.test(mesh.name))return;","ctrl.helmetMaterial=mat;","ctrl.glassMaterial=mat;","if(ctrl.plasticMaterial){mesh.renderOrder=1;mesh.material=ctrl.plasticMaterial;}"):

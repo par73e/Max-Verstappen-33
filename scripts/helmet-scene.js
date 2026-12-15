@@ -52,7 +52,7 @@ class F9 {
     this.instance = this.gl.assets.models.helmet.scene.clone(true);
     // Match the reference helmet scale while retaining the artist mesh proportions.
     this.sourceFit=this.instance.children.some(o=>o.userData.sourceFit);
-    this.setHelmetScale();
+    this.fitHelmet();
     // Maps of the reconstructed shell on the homepage (visor banner, home PBR channels, front artwork): dress() loads them the
     // first time the instance shows that shell for good. An instance built on the artist's mesh and exchanged onto it gets them
     // as well; one that is about to be exchanged for another model does not fetch them.
@@ -69,7 +69,7 @@ class F9 {
     this.wireframeMeshMaterial = new fQ({wireframe: true, transparent: true,
       uniforms: {uTime: new YA(0), uOpacity: new YA(1)},
       vertexShader: 'varying vec3 vPosition;void main(){vPosition=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-      fragmentShader: 'varying vec3 vPosition;uniform float uTime;uniform float uOpacity;void main(){float phase=-vPosition.y*10.0-uTime;float band=fract(phase);float edge=max(fwidth(phase),0.002);float scan=pow(band,4.0)*smoothstep(0.0,edge,1.0-band)*0.1;float base=0.045;gl_FragColor=vec4(vec3(0.063,0.106,0.188),(base+scan)*uOpacity);}'
+      fragmentShader: 'varying vec3 vPosition;uniform float uTime;uniform float uOpacity;void main(){float phase=-vPosition.y*10.0-uTime;float band=fract(phase);float edge=max(fwidth(phase),0.002);float scan=pow(band,4.0)*smoothstep(0.0,edge,1.0-band)*0.1;float base=0.0;gl_FragColor=vec4(vec3(0.063,0.106,0.188),(base+scan)*uOpacity);}'
     });
     this.wireframeMesh = new OQ(this.wireframeGeometry(), this.wireframeMeshMaterial);
     this.wireframeMesh.position.copy(this.instance.position);
@@ -102,7 +102,7 @@ class F9 {
     const meshes=[];this.instance.traverse(mesh=>{if(mesh.isMesh)meshes.push(mesh)});
     this.sourceFit=this.instance.children.some(o=>o.userData.sourceFit)||meshes.some(mesh=>mesh.userData.sourceFit);
     this.sourceFitMaps(deferred);
-    this.setHelmetScale();
+    this.fitHelmet();
     for(const mesh of meshes){
       // Refit the lower front and visor band without changing the source GLB.
       // All helmet components share the same vertical mapping to avoid gaps.
@@ -179,17 +179,28 @@ class F9 {
     });
     return s5(geometries);
   }
-  setHelmetScale(){
-    const reference=[6.9,6.9,7.1];
-    const scale=this.sourceFit?reference:(window.innerWidth>991?[7.75,7.104,7.644]:[7.3332,6.7221,7.23135]);
-    this.instance.scale.set(...scale);
+  fitHelmet(){
+    const headY = this.gl.sizes.width > 768 ? 0 : -0.05;
+    if(this.sourceFit){
+      // Centre the reconstructed shell and bring its chin bar down to the collar.
+      this.instance.position.set(0.0011, headY + 0.027, 0);
+      this.instance.scale.set(6.9, 6.9, 7.1).multiplyScalar(1.01);
+    }else{
+      this.instance.position.set(0, headY + 0.05, 0);
+      const scale = this.gl.sizes.width > 991 ? [7.75,7.104,7.644] : [7.3332,6.7221,7.23135];
+      this.instance.scale.set(...scale);
+    }
+    if(this.wireframeMesh){
+      this.wireframeMesh.position.copy(this.instance.position);
+      this.wireframeMesh.scale.copy(this.instance.scale);
+    }
   }
   targetSize(){
     const {width,height,pixelRatio}=this.gl.sizes;
     const ratio=Math.min(window.devicePixelRatio,2,Math.sqrt(5000000/(width*height)));
     return [Math.max(1,Math.round(width*ratio)),Math.max(1,Math.round(height*ratio))];
   }
-  resize(){if(this.disposed)return;this.setHelmetScale();this.renderTarget.setSize(...this.targetSize());this.lastFrameSignature=null;}
+  resize(){if(this.disposed)return;this.fitHelmet();this.renderTarget.setSize(...this.targetSize());this.lastFrameSignature=null;}
   destroy(){
     if(this.disposed)return;
     this.disposed=true;
